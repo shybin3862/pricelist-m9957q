@@ -19,6 +19,13 @@ jobs:
           touch site/.nojekyll
           printf 'User-agent: *\nDisallow: /\n' > site/robots.txt
           sha256sum site/*.png
+      - name: Include Oil Finder
+        run: |
+          if [ -d app/oil-finder ]; then
+            mkdir -p site/oil-finder
+            cp app/oil-finder/index.html app/oil-finder/manifest.json app/oil-finder/sw.js site/oil-finder/
+            for f in icon-192 icon-512; do base64 -d app/oil-finder/$f.png.b64 > site/oil-finder/$f.png; done
+          fi
       - name: Include Easy Finder Product
         continue-on-error: true
         uses: actions/checkout@v4
