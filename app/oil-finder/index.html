@@ -138,6 +138,11 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 .ctile .tx{flex:1;min-width:0;padding-left:6px}.ctile b{display:block;font-family:'Barlow Condensed';font-weight:800;font-size:28px;text-transform:uppercase;line-height:1}
 .ctile small{display:block;color:var(--sub);font-weight:500;font-size:14px;margin-top:4px}.ctile .imgs{display:flex;align-items:flex-end}.ctile .imgs img{height:70px;width:46px;object-fit:contain;margin-left:-10px}
 .hrow{display:flex;gap:10px}
+.stickbar{position:sticky;top:0;height:calc(env(safe-area-inset-top) + 72px);background:linear-gradient(#fff 82%,rgba(255,255,255,0));z-index:4;margin-bottom:calc(-1 * (env(safe-area-inset-top) + 72px))}
+#cats .ophead{padding-top:calc(env(safe-area-inset-top) + 74px)}
+#cats{padding-bottom:40px}
+.wrapchips{flex-wrap:wrap;overflow:visible}
+.wrapchips .chip{height:32px;padding:0 12px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;font-weight:600;z-index:30;display:none;max-width:86%;text-align:center}
 #cam{position:fixed;inset:0;background:#000;z-index:40;display:none}
 #cam video{width:100%;height:100%;object-fit:cover}
@@ -206,17 +211,18 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 
 <!-- CATEGORIES -->
 <section class="scr" id="cats"><div class="wrap">
-  <div class="stripe"><i></i><i></i></div>
+  <div class="stickbar"></div>
+  <div class="stripe" style="left:auto;right:0"><i></i><i></i></div>
   <div class="ophead"><h1 class="big">Categories.</h1><p class="lead">Engine oils by engine type, straight from official LIQUI MOLY product information.</p></div>
   <div style="padding:18px 22px 0" id="catTiles"></div>
   <div class="note" id="catNote"></div>
 </div>
-<button class="rbtn backfix" data-back aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+<button class="rbtn topback" data-back aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
 </section>
 <section class="scr" id="cat"><div class="wrap">
   <div class="stripe" style="left:auto;right:0"><i></i><i></i></div>
   <div class="dhead"><div class="kick">Engine oil category</div><h1 class="big" id="cTitle"></h1><p class="lead" id="cSub" style="font-weight:500;font-size:15px;color:#3b4047"></p></div>
-  <div class="navchips" id="cNav"></div>
+  <div class="navchips wrapchips" id="cNav"></div>
   <div class="grp" id="cBody" style="padding-top:8px"></div>
 </div>
 <button class="rbtn topback" data-back aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
@@ -454,7 +460,7 @@ $('scanBtn').onclick=async()=>{
 
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js');
   // another app on this site may clear our cache when it updates: put it back while online
-  if('caches' in window&&navigator.onLine)caches.open('oil-finder-v2').then(c=>c.match('index.html').then(r=>r||c.addAll(['./','index.html','manifest.json','icon-192.png','icon-512.png']))).catch(()=>{});}
+  if('caches' in window&&navigator.onLine)caches.open('oil-finder-v3').then(c=>c.match('index.html').then(r=>r||c.addAll(['./','index.html','manifest.json','icon-192.png','icon-512.png']))).catch(()=>{});}
 window.__of={D,AP,srchVeh,srchAppr,srchProd};
 </script>
 </body></html>
