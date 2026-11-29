@@ -1,12 +1,12 @@
 {
- "name": "Oil Finder \u00b7 LIQUI MOLY",
- "short_name": "Oil Finder",
+ "name": "NEWEAST Oil Finder \u00b7 Beyond Genuine",
+ "short_name": "NEWEAST Oil",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "background_color": "#ffffff",
  "theme_color": "#ffffff",
- "description": "Find the right LIQUI MOLY products by vehicle make, approval or product.",
+ "description": "NEWEAST Beyond Genuine \u00b7 find the right LIQUI MOLY lubricants by category, vehicle make, approval or product.",
  "icons": [
   {
    "src": "icon-192.png",
