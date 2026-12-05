@@ -1075,7 +1075,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     if(bar && !$('veh-diag')){
       const b=document.createElement('button');
       b.type='button'; b.className='ghost'; b.id='veh-diag'; b.textContent='Diagrams for this vehicle';
-      b.onclick=()=>{ const s=$('diagram-sec'); if(s){ s.scrollIntoView({behavior:'smooth',block:'start'}); efpShowDiagram('service'); } };
+      b.onclick=()=>{ const s=$('diagram-sec'); if(s){ s.scrollIntoView({behavior:'smooth',block:'start'}); efpShowDiagram('rear-suspension'); } };
       bar.appendChild(b);
     }
     const _run2=window.run;
@@ -1098,7 +1098,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
   }
 
   /* ---------- Hand-built schematic diagrams (vector line drawings; not manufacturer art, not AI images) ---------- */
-  const DIAGS=[
+  let DIAGS=window.EFP_DIAGRAMS||[
     {id:'service', title:'Service parts',
       spots:[
         {id:'oil-filter', n:1, title:'Oil filter', typ:['oil filter (spin-on)','oil filter (cartridge)'], cat:'Filters', x:86, y:118},
@@ -1278,10 +1278,19 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
       const typ=r._sub||subtypeOf(r._desc,r._cat);
       const typOk=spot.typ && spot.typ.includes(typ);
       const kwOk=spot.kw && spot.kw.test(r._desc||'');
-      if(spot.typ || spot.kw){ if(!(typOk||kwOk)) continue; }
+      if((spot.typ && spot.typ.length) || spot.kw){ if(!(typOk||kwOk)) continue; }
       else if(r._cat!==spot.cat) continue;
+      if(spot.must && !spot.must.test(r._desc||'')) continue;
+      if(spot.mustNot && spot.mustNot.test(r._desc||'')) continue;
       if(spot.axle==='front' && r._armAxle==='rear') continue;
       if(spot.axle==='rear' && r._armAxle==='front') continue;
+      if(spot.side){
+        const d=r._desc||'';
+        const isLH=/\b(LH|L\.?H\.?|LEFT|L\/H)\b/i.test(d);
+        const isRH=/\b(RH|R\.?H\.?|RIGHT|R\/H)\b/i.test(d);
+        if(spot.side==='LH' && isRH && !isLH) continue;
+        if(spot.side==='RH' && isLH && !isRH) continue;
+      }
       out.push(r);
     }
     out.sort((a,b)=>{
@@ -1296,7 +1305,12 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     });
     return out;
   }
+  window.efpSetDiags=function(d){ if(d&&d.length) DIAGS=d; };
+  window.efpPartsForSpot=efpPartsForSpot;
+  window.efpAvailText=availText;
+  window.efpKindLabel=kindLabel;
   function efpShowDiagram(id, hotId){
+    if(typeof window.efpRenderDiagram==='function') return window.efpRenderDiagram(id, hotId);
     const d=DIAGS.find(x=>x.id===id)||DIAGS[0];
     const stage=$('diag-stage'), tabs=$('diag-tabs'), pop=$('diag-pop');
     if(tabs){
@@ -1323,6 +1337,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     document.querySelectorAll('#diag-btn').forEach(b=>b.classList.add('on'));
   }
   function efpOpenHot(d, hotId){
+    if(typeof window.efpRenderHot==='function') return window.efpRenderHot(d, hotId);
     const spot=d.spots.find(s=>s.id===hotId);
     const pop=$('diag-pop'); if(!spot||!pop) return;
     const parts=efpPartsForSpot(spot).slice(0,12);
@@ -1340,7 +1355,9 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     document.querySelectorAll('.hot').forEach(g=>g.style.opacity=g.dataset.hot===hotId?'1':'.65');
   }
   function efpInitDiagrams(){
-    efpShowDiagram('service');
+    if(window.EFP_DIAGRAMS) DIAGS=window.EFP_DIAGRAMS;
+    if(typeof window.efpRenderDiagram==='function') window.efpRenderDiagram('rear-suspension');
+    else efpShowDiagram('rear-suspension');
   }
 
 

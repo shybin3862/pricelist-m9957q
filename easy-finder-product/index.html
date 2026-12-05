@@ -754,7 +754,7 @@ body.efp-cart #cart-sec{padding-bottom:8px}
 </section>
 <section class="home-sec" id="diagram-sec">
   <h2>Parts diagrams</h2>
-  <p class="home-lead">Schematic diagrams of common systems. Tap a numbered part to see matching items, prices and availability. These are simple reference drawings, not manufacturer exploded views.</p>
+  <p class="home-lead">Exploded reference diagrams. Tap a code or a part for quantity in the assembly, catalogue matches, price incl. 5% VAT and availability. Pinch to zoom, drag to pan. Original line art — codes such as RS-11 are our numbers, not OEM part numbers.</p>
   <div class="diag-tabs" id="diag-tabs"></div>
   <div class="diag-stage" id="diag-stage"></div>
   <div id="diag-pop" hidden></div>
@@ -1220,6 +1220,7 @@ function applyTheme(dark, persist){
 </script>
 
 <script src="vendor/jspdf.umd.min.js"></script>
+<script src="diagrams.js"></script>
 <script src="extras.js"></script>
 <script src="cart.js"></script>
 
@@ -1235,7 +1236,7 @@ function applyTheme(dark, persist){
   }
   document.addEventListener('click',function(e){
     if(e.target.closest && e.target.closest('[data-cart-add], [data-cart-open], #cart-sec')) return;
-    var c=e.target.closest && e.target.closest('#featured-sec [data-sku], #diag-pop [data-sku]');
+    var c=e.target.closest && e.target.closest('#featured-sec [data-sku], #diag-pop [data-sku], #diag-sheet [data-sku]');
     if(!c) return;
     e.preventDefault();
     goSku(c.getAttribute('data-sku'));
