@@ -562,6 +562,9 @@ body.efp-cart #cart-sec{padding-bottom:8px}
 body.efp-finder .top,body.efp-finder .tbl,body.efp-finder #cat-status,body.efp-finder>footer{display:none}
 body.efp-finder #home-front{display:block!important}
 body.efp-finder #finder-sec{border-bottom:0;padding-bottom:24px}
+body.efp-vin .top,body.efp-vin .tbl,body.efp-vin #cat-status,body.efp-vin>footer{display:none}
+body.efp-vin #home-front{display:block!important}
+body.efp-vin #vin-sec{border-bottom:0;padding-bottom:28px}
 
 /* /efp-v19-cart-css */
 
@@ -636,7 +639,7 @@ body.efp-finder #finder-sec{border-bottom:0;padding-bottom:24px}
     <button type="button" class="sheet-item" data-go="oil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s3 3.2 3 6.2A3 3 0 1 1 9 9.2C9 6.2 12 3 12 3z"/></svg> Oil guide</button>
     <button type="button" class="sheet-item" data-go="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h3M16 4h3v3M20 16v3h-3M8 20H5v-3"/></svg> Scan</button>
     <button type="button" class="sheet-item" data-go="featured"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.6H21l-5.4 4 2.1 6.4L12 16.8 6.3 20l2.1-6.4L3 9.6h6.8z"/></svg> Featured parts</button>
-    <button type="button" class="sheet-item" data-go="vin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h6M7 14h10"/></svg> VIN search</button>
+    <button type="button" class="sheet-item" data-go="vin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h6M7 14h10"/></svg> Chassis / VIN</button>
     <!-- efp-v17-menu -->
     <button type="button" class="sheet-item" data-go="oem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg> Online catalogues</button>
     <button type="button" class="sheet-item" data-go="aisin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="7" height="6" rx="1"/><rect x="13" y="5" width="7" height="6" rx="1"/><rect x="4" y="13" width="7" height="6" rx="1"/><rect x="13" y="13" width="7" height="6" rx="1"/></svg> AISIN / ADVICS</button>
@@ -657,10 +660,10 @@ body.efp-finder #finder-sec{border-bottom:0;padding-bottom:24px}
   <div class="sheet-grab"></div>
   <div class="sheet-hd"><h2 id="scan-title">Scan</h2><button type="button" class="sheet-x" data-close="scan-sheet" aria-label="Close">Close</button></div>
   <p class="sheet-lead">Look up a VIN, enter a part number, or search by a photo from the camera or gallery.</p>
-  <label class="oil-q">VIN number
-    <input id="scan-vin" maxlength="17" autocomplete="off" spellcheck="false" placeholder="17-character VIN" aria-label="VIN number">
+  <label class="oil-q">Chassis / VIN no. (from Mulkiya)
+    <input id="scan-vin" maxlength="32" autocomplete="off" spellcheck="false" placeholder="e.g. JTMHV05J… or GRJ200-1234567" aria-label="Chassis or VIN number from the Mulkiya">
   </label>
-  <div class="home-row" style="margin:0 0 14px"><button type="button" class="land-cta" id="scan-vin-go" style="margin:0">Find by VIN</button></div>
+  <div class="home-row" style="margin:0 0 14px"><button type="button" class="land-cta" id="scan-vin-go" style="margin:0">Find by chassis / VIN</button></div>
   <label class="oil-q">Part number or keyword
     <input id="scan-pn" autocomplete="off" spellcheck="false" placeholder="Item no. / OEM / keyword" aria-label="Part number">
   </label>
@@ -711,13 +714,16 @@ body.efp-finder #finder-sec{border-bottom:0;padding-bottom:24px}
   <div class="main">
 <div id="home-front"><section class="home-sec" id="featured-sec"><h2>Featured parts</h2><p class="home-lead">A few items from the catalogue, shown straight away while the full list loads.</p><div class="feat-grid"><a class="feat-card" data-sku="20793L" href="#part=20793L"><img src="images/20793L_fdcc57524d071f13.webp" alt="Photo" width="160" height="160" loading="lazy"><div class="feat-body"><b>20793L</b><div class="feat-desc">ENGINE OIL SPECIAL TEC AA 5W-20 4/5L</div><div class="feat-brand">MOLY</div><div class="price"><span class="cur">AED</span> <b>667.80</b> <small>incl. 5% VAT</small> <span class="pk">· 4 × 5 L</span></div><span class="badge">Photo</span></div></a><a class="feat-card" data-sku="2451L" href="#part=2451L"><img src="images/2451L_c1b185efb82e97a5.webp" alt="Photo" width="160" height="160" loading="lazy"><div class="feat-body"><b>2451L</b><div class="feat-desc">ENGINE OIL SYNTH ENERGY 0W-40 4/4L</div><div class="feat-brand">MOLY</div><div class="price"><span class="cur">AED</span> <b>681.66</b> <small>incl. 5% VAT</small> <span class="pk">· 4 × 4 L</span></div><span class="badge">Photo</span></div></a><a class="feat-card" data-sku="21590L" href="#part=21590L"><img src="images/21590L_bf18406bb6d73625.webp" alt="Photo" width="160" height="160" loading="lazy"><div class="feat-body"><b>21590L</b><div class="feat-desc">ENGINE OIL TOURING HIGH TECH SPECIAL 20W-50 12/1L</div><div class="feat-brand">MOLY</div><div class="price"><span class="cur">AED</span> <b>419.58</b> <small>incl. 5% VAT</small> <span class="pk">· 12 × 1 L</span></div><span class="badge">Photo</span></div></a><a class="feat-card" data-sku="21161L" href="#part=21161L"><img src="images/21161L_cc09e4b0f307ae37.webp" alt="Photo" width="160" height="160" loading="lazy"><div class="feat-body"><b>21161L</b><div class="feat-desc">BRAKE FLUID DOT 5.1 6/500ML</div><div class="feat-brand">MOLY</div><div class="price"><span class="cur">AED</span> <b>172.62</b> <small>incl. 5% VAT</small> <span class="pk">· 6 × 500 mL</span></div><span class="badge">Photo</span></div></a><a class="feat-card" data-sku="21146L" href="#part=21146L"><img src="images/21146L_bc9acf18289eda34.webp" alt="Photo" width="160" height="160" loading="lazy"><div class="feat-body"><b>21146L</b><div class="feat-desc">RADIATOR ANTI FREEZE KFS 2001/12 PLUS FLUID RED COLOUR 4/5L</div><div class="feat-brand">MOLY</div><div class="price"><span class="cur">AED</span> <b>469.98</b> <small>incl. 5% VAT</small> <span class="pk">· 4 × 5 L</span></div><span class="badge">Photo</span></div></a><a class="feat-card" data-sku="W 719/30" href="#part=W 719/30"><img src="images/W_719_30_421dc336a2a5028f.webp" alt="Source: MANN-FILTER" width="160" height="160" loading="lazy"><div class="feat-body"><b>W 719/30</b><div class="feat-desc">OIL FILTER-GOLF III/VI VW 034115561A CAR MANN</div><div class="feat-brand">MANN</div><div class="price none">Price on request</div><span class="badge">Source: MANN-FILTER</span></div></a><a class="feat-card" data-sku="C 15 143/1" href="#part=C 15 143/1"><img src="images/C_15_143_1_f07e715324e08b3b.webp" alt="Source: MANN-FILTER" width="160" height="160" loading="lazy"><div class="feat-body"><b>C 15 143/1</b><div class="feat-desc">AIR FILTER BM 13712247444 CAR MANN</div><div class="feat-brand">MANN</div><div class="price none">Price on request</div><span class="badge">Source: MANN-FILTER</span></div></a><a class="feat-card" data-sku="CU 24 004" href="#part=CU 24 004"><img src="images/CU_24_004_2122215db5a5c319.webp" alt="Source: MANN-FILTER" width="160" height="160" loading="lazy"><div class="feat-body"><b>CU 24 004</b><div class="feat-desc">CABIN AIR FILTER HY 97133-2E250 TUCSON MANN</div><div class="feat-brand">MANN</div><div class="price none">Price on request</div><span class="badge">Source: MANN-FILTER</span></div></a><a class="feat-card" data-sku="WK 69" href="#part=WK 69"><img src="images/WK_69_502b1fe49b1e8bd7.webp" alt="Source: MANN-FILTER" width="160" height="160" loading="lazy"><div class="feat-body"><b>WK 69</b><div class="feat-desc">FUEL FILTER AU 1K0201051C A1(8X) MANN</div><div class="feat-brand">MANN</div><div class="price none">Price on request</div><span class="badge">Source: MANN-FILTER</span></div></a><a class="feat-card" data-sku="KYB-SM5201" href="#part=KYB-SM5201"><img src="images/KYB-SM5201_6a78bac2051de5ef.webp" alt="Source: rockauto.com" width="160" height="160" loading="lazy"><div class="feat-body"><b>KYB-SM5201</b><div class="feat-desc">MOUNTING KIT HY ACCENT FRONT RH/LH 200001- KYB</div><div class="feat-brand">KYB</div><div class="price none">Price on request</div><span class="badge">Source: rockauto.com</span></div></a><a class="feat-card" data-sku="KYB-SM5148" href="#part=KYB-SM5148"><img src="images/KYB-SM5148_269d66e961d122ab.webp" alt="Source: rockauto.com" width="160" height="160" loading="lazy"><div class="feat-body"><b>KYB-SM5148</b><div class="feat-desc">MOUNTING KIT HY ACCENT REAR RH/LH 199501-200001 KYB</div><div class="feat-brand">KYB</div><div class="price none">Price on request</div><span class="badge">Source: rockauto.com</span></div></a><a class="feat-card" data-sku="A1N005" href="#part=A1N005"><img src="images/approx/brake-pad-jpg.webp" alt="Approximate – typical brake pad" width="160" height="160" loading="lazy"><div class="feat-body"><b>A1N005</b><div class="feat-desc">BRAKE PAD FRONT LE 04465-60190/SN101P LX470 199801-200707 ADVICS</div><div class="feat-brand">ADVICS</div><div class="price none">Price on request</div><span class="badge approx">Approximate – typical brake pad</span></div></a></div></section>
 <section class="home-sec" id="vin-sec">
-  <h2>VIN number search</h2>
-  <p class="home-lead">Enter a 17-character VIN to look up the make and year, then see matching parts. Confirm fitment before sale.</p>
+  <h2>Chassis / VIN no. (from Mulkiya)</h2>
+  <p class="home-lead">Enter the 17-character VIN or the Japanese frame number printed on the Mulkiya (for example GRJ200-1234567 or KDH223-1234567). A Mulkiya card number or number plate cannot be looked up — there is no public data for those.</p>
   <div class="home-row">
-    <input id="vin_q" maxlength="17" autocomplete="off" spellcheck="false" placeholder="e.g. JTDKN3DU0A0123456" aria-label="VIN number">
+    <input id="vin_q" maxlength="32" autocomplete="off" spellcheck="false" placeholder="e.g. JTMHV05J… or KDH223-1234567" aria-label="Chassis or VIN number from the Mulkiya">
     <button type="button" id="vin_go">Find parts</button>
   </div>
+  <p class="vin-hint">Decoded offline from the chassis / VIN. An online US check is used only as a bonus when the network is available; GCC vehicles often decode poorly there. Results are for this vehicle only — not every variant of the brand. Confirm fitment before sale.</p>
   <p class="home-msg" id="vin_msg" role="status"></p>
+  <div id="vin-results" hidden></div>
+  <div id="vin-alt" hidden></div>
 </section>
 
 <!-- efp-v17-oem-sec -->
@@ -1106,6 +1112,7 @@ function applyTheme(dark, persist){
     document.body.classList.add('efp-app');
     document.body.classList.toggle('efp-cart', section==='cart-sec');
     document.body.classList.toggle('efp-finder', section==='finder-sec');
+    document.body.classList.toggle('efp-vin', section==='vin-sec');
     setThemeColor(document.documentElement.classList.contains('dark')?'#3a0a10':'#C8102E');
     var front=$('home-front');
     if(front){
@@ -1113,7 +1120,7 @@ function applyTheme(dark, persist){
       if(section){
         front.style.display='';
         var show={}; show[section]=1;
-        if(section==='vin-sec'||section==='oem-sec'){ show['vin-sec']=1; show['oem-sec']=1; }
+        if(section==='oem-sec'){ show['oem-sec']=1; }
         secs.forEach(function(s){ var on=!!show[s.id]; s.hidden=!on; if(on) s.removeAttribute('hidden'); });
         if(section==='cart-sec'){ var det=$('det'); if(det) det.classList.remove('open'); }
         var el=$(section);
@@ -1275,6 +1282,7 @@ function applyTheme(dark, persist){
 <script src="extras.js"></script>
 <script src="cart.js"></script>
 <script src="finder.js"></script>
+<script src="vin.js"></script>
 
 <script>
 (function(){

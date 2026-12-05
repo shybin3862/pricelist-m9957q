@@ -1024,21 +1024,10 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     const vinQ=$('vin_q'), vinGo=$('vin_go'), vinMsg=$('vin_msg');
     if(vinGo){
       const go=()=>{
+        if(typeof window.efpRunVin==='function'){ window.efpRunVin(vinQ&&vinQ.value); return; }
         const d=decodeVin(vinQ&&vinQ.value);
         if(!d.ok){ if(vinMsg) vinMsg.textContent=d.msg; return; }
-        make=d.make||''; model=null; year=d.year?String(d.year):''; eng=''; cat='';
-        if($('q')) $('q').value='';
-        if($('year')) $('year').value=year;
-        if($('eng')) $('eng').value='';
-        mlist(); vlist(); run();
-        syncVariantFromState();
-        let msg;
-        if(d.make && d.year) msg=`VIN ${d.vin}: ${d.make}, ${d.year}. Showing matching parts. Confirm fitment before sale.`;
-        else if(d.make) msg=`VIN ${d.vin}: ${d.make}. Year not decoded. Showing that make. Confirm fitment before sale.`;
-        else if(d.year) msg=`VIN ${d.vin}: year ${d.year}. Make not recognised from the VIN prefix ${d.wmi}. Narrow the variant search if you know the make.`;
-        else msg=`VIN ${d.vin} is valid, but the make (prefix ${d.wmi}) is not in this decoder. Use variant search.`;
-        if(vinMsg) vinMsg.textContent=msg;
-        const tbl=document.querySelector('.tbl'); if(tbl) tbl.scrollIntoView({behavior:'smooth',block:'start'});
+        if(vinMsg) vinMsg.textContent='Enter this number in Chassis / VIN search.';
       };
       vinGo.onclick=go;
       if(vinQ) vinQ.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } });
@@ -1653,7 +1642,8 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
   /* efp-v16-landing */
   window.efpRunImageSearch = runImageSearch;
   window.efpOpenMyPhotos = openMyPhotos;
-  window.efpRunVin = function(raw){
+  if(window.efpVin){ /* efp-v28 exact-vehicle flow already installed */ }
+  else window.efpRunVin = function(raw){
     window.efpCloseSheets && window.efpCloseSheets();
     const v=cleanVin(raw||'');
     if($('vin_q')) $('vin_q').value = (raw||'').trim().toUpperCase();
