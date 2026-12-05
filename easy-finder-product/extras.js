@@ -231,7 +231,7 @@
   border-radius:8px;padding:1px 7px;font-size:11px;font-weight:650;cursor:pointer;box-shadow:var(--inset)}
 .xchip:hover{border-color:var(--cu);color:var(--cu)}
 .xmore{border:0;background:transparent;color:var(--cu);font-weight:700;cursor:pointer;font-size:11px;padding:0 4px}
-.thumb{width:48px;height:48px;object-fit:cover;border-radius:8px;background:var(--hl);border:1px solid var(--bd);flex-shrink:0}
+.thumb{width:56px;height:56px;object-fit:contain;object-position:center;padding:4px;box-sizing:border-box;border-radius:8px;background:#f7f7f7;border:1px solid var(--bd);flex-shrink:0}
 .td-item{display:flex;gap:8px;align-items:flex-start}
 .badge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;
   background:var(--cu);color:#fff;border-radius:6px;padding:1px 6px;margin-right:4px}
@@ -239,11 +239,11 @@
 .badge.approx{background:#8a6a00}
 .gallery{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .gallery figure{margin:0;width:110px}
-.gallery img{width:110px;height:110px;object-fit:cover;border-radius:10px;border:1px solid var(--bd);cursor:zoom-in;background:var(--hl)}
+.gallery img{width:110px;height:110px;object-fit:contain;object-position:center;padding:8px;box-sizing:border-box;border-radius:10px;border:1px solid var(--bd);cursor:zoom-in;background:#f7f7f7}
 .gallery figcaption{font-size:10px;color:var(--mu);margin-top:3px}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 #lb.open{display:flex}
-#lb img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 12px 40px #000}
+#lb img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;padding:8px;box-sizing:border-box;border-radius:12px;box-shadow:0 12px 40px #000}
 .modal-back{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:18;padding:16px}
 .modal-back.open{display:flex}
 .modal{background:var(--card);color:var(--tx);border-radius:16px;padding:18px;max-width:360px;width:100%;box-shadow:var(--shadow);border:1px solid var(--bd)}
