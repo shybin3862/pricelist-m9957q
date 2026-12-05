@@ -539,6 +539,10 @@ body.efp-app footer{background:var(--bg);position:relative;z-index:2}
 body.efp-cart .top,body.efp-cart .tbl,body.efp-cart #cat-status,body.efp-cart>footer{display:none}
 body.efp-cart #home-front{display:block!important}
 body.efp-cart #cart-sec{padding-bottom:8px}
+body.efp-finder .top,body.efp-finder .tbl,body.efp-finder #cat-status,body.efp-finder>footer{display:none}
+body.efp-finder #home-front{display:block!important}
+body.efp-finder #finder-sec{border-bottom:0;padding-bottom:24px}
+
 /* /efp-v19-cart-css */
 
 
@@ -573,6 +577,12 @@ body.efp-cart #cart-sec{padding-bottom:8px}
       <img id="aisin-tile-img" alt="" width="56" height="56">
       <span><b>AISIN / ADVICS</b><small>Browse product categories</small></span>
     </button>
+    <!-- efp-v23-finder-tile -->
+    <button type="button" class="land-brand" id="finder-tile" data-go="finder">
+      <img src="images/approx/auto-parts-jpg.webp" alt="" width="56" height="56">
+      <span><b>Product Finder</b><small>Search by OE number or vehicle</small></span>
+    </button>
+    <!-- /efp-v23-finder-tile -->
     <!-- /efp-v17-aisin-tile -->
   </div>
 </div>
@@ -613,6 +623,7 @@ body.efp-cart #cart-sec{padding-bottom:8px}
     <button type="button" class="sheet-item" data-go="variant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h10M5 17h7"/></svg> Variant search</button>
     <button type="button" class="sheet-item" data-go="advanced"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6M8 10h4M10 8v4"/></svg> Advanced search</button>
     <button type="button" class="sheet-item" data-go="diagrams"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="16" r="1.4"/><path d="M9 10.4v4.2M10.2 9.6l3.4 1.8"/></svg> Parts diagrams</button>
+    <button type="button" class="sheet-item" data-go="finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/><path d="M8 11h6M11 8v6"/></svg> Product Finder</button>
     <button type="button" class="sheet-item" id="menu-myphotos" data-go="myphotos" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg> My photos</button>
     <button type="button" class="sheet-item" data-go="browse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6zM10 8h4"/></svg> Browse by make</button>
     <a class="sheet-item" data-go="prices" href="https://shybin3862.github.io/pricelist-m9957q/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12v14H6z"/><path d="M9 9h6M9 13h4"/></svg> Price list</a>
@@ -774,6 +785,21 @@ body.efp-cart #cart-sec{padding-bottom:8px}
   <p class="aisin-credit" id="aisin-credit">Photos: aisinaftermarket.eu (official product images).</p>
 </section>
 <!-- /efp-v17-aisin-sec -->
+<!-- efp-v23-finder-sec -->
+<section class="home-sec" id="finder-sec">
+  <h2>Product Finder</h2>
+  <p class="home-lead">Search this cross-reference catalogue by OE number or vehicle. Prices and stock appear only when the same OE is already on the price list. Photos are approximate typical parts, not the exact item.</p>
+  <div class="pf-tiles" id="pf-tiles"></div>
+  <div class="pf-search">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>
+    <input id="pf-q" type="search" placeholder="OE number or vehicle, e.g. 48510-AE031 or hiace 2TR" autocomplete="off" enterkeyhint="search" aria-label="Search Product Finder">
+  </div>
+  <div class="chips" id="pf-cat-chips"></div>
+  <div class="chips" id="pf-make-chips"></div>
+  <p id="pf-status"></p>
+  <div class="feat-grid" id="pf-results"></div>
+</section>
+<!-- /efp-v23-finder-sec -->
 </div>
 <p id="cat-status">Loading the full catalogue…</p>
     <div class="top">
@@ -1057,6 +1083,7 @@ function applyTheme(dark, persist){
     document.body.classList.remove('efp-land');
     document.body.classList.add('efp-app');
     document.body.classList.toggle('efp-cart', section==='cart-sec');
+    document.body.classList.toggle('efp-finder', section==='finder-sec');
     setThemeColor(document.documentElement.classList.contains('dark')?'#3a0a10':'#C8102E');
     var front=$('home-front');
     if(front){
@@ -1117,12 +1144,13 @@ function applyTheme(dark, persist){
       if(side) side.scrollIntoView({block:'start',behavior:'smooth'});
       return;
     }
-    var map={featured:'featured-sec',vin:'vin-sec',oem:'oem-sec',aisin:'aisin-sec',variant:'variant-sec',advanced:'adv-sec',diagrams:'diagram-sec',myphotos:'myphotos-sec',cart:'cart-sec'};
+    var map={featured:'featured-sec',vin:'vin-sec',oem:'oem-sec',aisin:'aisin-sec',variant:'variant-sec',advanced:'adv-sec',diagrams:'diagram-sec',finder:'finder-sec',myphotos:'myphotos-sec',cart:'cart-sec'};
     var sec=map[go];
     if(sec){
       window.efpShowApp(sec);
       if(go==='myphotos' && typeof window.efpOpenMyPhotos==='function') window.efpOpenMyPhotos();
       if(go==='aisin' && typeof window.efpOpenAisin==='function') window.efpOpenAisin();
+      if(go==='finder' && typeof window.efpOpenFinder==='function') window.efpOpenFinder();
       if(go==='cart' && typeof window.efpOpenCart==='function') window.efpOpenCart();
     }
   }
@@ -1202,6 +1230,7 @@ function applyTheme(dark, persist){
     else if(hash==='#vin') onMenuGo('vin');
     else if(hash==='#oem'||hash==='#catalogues') onMenuGo('oem');
     else if(hash==='#aisin') onMenuGo('aisin');
+    else if(hash==='#finder') onMenuGo('finder');
     else if(hash==='#advanced') onMenuGo('advanced');
     else if(hash==='#cart') onMenuGo('cart');
     else if(hash==='#oil') { if(window.efpOpenOilGuide) window.efpOpenOilGuide(); else openSheet('oil-sheet'); }
@@ -1223,6 +1252,7 @@ function applyTheme(dark, persist){
 <script src="diagrams.js"></script>
 <script src="extras.js"></script>
 <script src="cart.js"></script>
+<script src="finder.js"></script>
 
 <script>
 (function(){
