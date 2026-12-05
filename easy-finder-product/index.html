@@ -192,39 +192,37 @@ html.efp-skip-land #efp-land{display:none}
   position:relative;
   flex:1;
   min-height:0;
-  overflow:hidden;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
   background:#fff;
   color:#111;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));
 }
-.land-hero{
-  position:absolute;
-  inset:0;
-  width:auto;
+  .land-hero{
+  position:relative;
+  flex:0 1 auto;
+  width:100%;
+  margin:0;
+  padding:0 8px;
+  background:#fff;
   pointer-events:none;
   z-index:0;
-  overflow:hidden;
-}
-  .land-hero:before{
-  content:"";
-  position:absolute; inset:0; z-index:1;
-  background:linear-gradient(90deg, rgba(255,255,255,.94) 0%, rgba(255,255,255,.82) 26%, rgba(255,255,255,.4) 48%, rgba(255,255,255,.1) 64%, transparent 80%);
-  pointer-events:none;
-}
-.land-hero:after{
-  content:"";
-  position:absolute; left:0; right:0; bottom:0; height:110px; z-index:1;
-  background:linear-gradient(transparent,#fff);
-  pointer-events:none;
+  min-height:0;
 }
 .land-hero img{
-  position:absolute;
-  inset:0;
+  display:block;
   width:100%;
-  height:100%;
-  min-width:0;
-  max-width:none;
-  object-fit:cover;
-  object-position:center top;
+  height:auto;
+  max-height:100%;
+  object-fit:contain;
+  object-position:center;
+  background:#fff;
+}
+.land-actions{
+  position:relative;
+  z-index:2;
+  padding:8px 20px 16px;
 }
 .land-top{
   position:relative; z-index:3;
@@ -258,24 +256,24 @@ html.efp-skip-land #efp-land{display:none}
 .land-copy{
   position:relative;
   z-index:2;
-  padding:28px 20px 120px;
-  max-width:22.5rem;
+  padding:14px 20px 4px;
+  max-width:none;
+  flex:0 0 auto;
 }
 .land-h{
-  margin:0 0 14px;
+  margin:0 0 8px;
   font-family:"Arial Narrow","Franklin Gothic Condensed","Roboto Condensed","Helvetica Neue Condensed","Helvetica Neue",Impact,system-ui,sans-serif;
   font-weight:800;
   font-stretch:condensed;
-  font-size:clamp(56px, 18vw, 92px);
-  line-height:.82;
+  font-size:clamp(42px, 13vw, 64px);
+  line-height:.86;
   letter-spacing:-.035em;
   text-transform:uppercase;
   color:#161616;
-  text-shadow:0 0 16px #fff,0 0 8px #fff,0 1px 0 #fff;
 }
 .land-sub{
-  margin:0 0 22px;
-  max-width:13.2rem;
+  margin:0;
+  max-width:20rem;
   font:500 15px/1.35 system-ui,Segoe UI,Arial,sans-serif;
   color:#2a2a2a;
 }
@@ -428,9 +426,25 @@ body.efp-app .efp-back{
 #hist-list .sheet-item .hist-meta{font-size:11px;color:#888;font-weight:500}
 .menu-note{margin:14px 0 0;font-size:11px;color:#888}
 @media(min-width:800px){
-  .land-copy{padding-top:48px;max-width:26rem}
-  .land-h{font-size:96px}
-  .land-hero img{object-position:center top}
+  #efp-land{
+    display:grid;
+    grid-template-columns:minmax(22rem,1fr) minmax(22rem,1.15fr);
+    grid-template-rows:auto 1fr auto;
+    align-items:start;
+    max-width:1100px;
+    margin:0 auto;
+    width:100%;
+  }
+  .land-top{grid-column:1/-1}
+  .land-copy{grid-column:1;padding-top:36px;max-width:26rem}
+  .land-h{font-size:72px}
+  .land-hero{
+    grid-column:2;
+    grid-row:2/4;
+    align-self:center;
+    padding:16px 24px 16px 8px;
+  }
+  .land-actions{grid-column:1;padding-bottom:24px}
   #efp-dock{max-width:720px;left:50%;right:auto;transform:translateX(-50%);width:100%;padding-left:24px;padding-right:24px}
 }
 
@@ -564,12 +578,14 @@ body.efp-finder #finder-sec{border-bottom:0;padding-bottom:24px}
   </button>
   <img class="land-logo" src="logo.png" width="40" height="40" alt="Easy Finder Product">
   </div>
-  <div class="land-hero" aria-hidden="true">
-    <img src="images/land-hero.webp" alt="" width="780" height="1688" decoding="async">
-  </div>
   <div class="land-copy">
     <h1 class="land-h">Searched?<br>Found!</h1>
     <p class="land-sub">The quick and easy way to find the right products for your vehicle.</p>
+  </div>
+  <div class="land-hero" aria-hidden="true">
+    <img src="images/land-hero.webp" alt="" width="1500" height="1140" decoding="async">
+  </div>
+  <div class="land-actions">
     <button type="button" class="land-cta" id="oil-guide-btn">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2C12 2.2 6.2 10.2 6.2 15a5.8 5.8 0 0 0 11.6 0C17.8 10.2 12 2.2 12 2.2z"/></svg>
       Use our oil guide
@@ -635,7 +651,7 @@ body.efp-finder #finder-sec{border-bottom:0;padding-bottom:24px}
     <a class="sheet-item" data-go="prices" href="https://shybin3862.github.io/pricelist-m9957q/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12v14H6z"/><path d="M9 9h6M9 13h4"/></svg> Price list</a>
     <button type="button" class="sheet-item" id="menu-theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-5-4-8-9-8z"/></svg> Dark / light mode</button>
   </div>
-  <p class="menu-note">Hero photo: Cemrecan Yurtman, Pexels License. Confirm fitment before sale. Stock is shown only when a count is on file.</p>
+  <p class="menu-note">Confirm fitment before sale. Stock is shown only when a count is on file.</p>
 </div>
 <div id="scan-sheet" class="efp-sheet" hidden role="dialog" aria-labelledby="scan-title">
   <div class="sheet-grab"></div>
