@@ -276,6 +276,7 @@
   }
 
   function renderAll(){
+    if(!DATA) return;
     renderTiles();
     renderChips();
     renderResults();
