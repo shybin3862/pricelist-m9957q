@@ -1067,7 +1067,8 @@ body.efp-vin #vin-sec{border-bottom:0;padding-bottom:28px}
       const approx=(img&&(img.k==='approx'||/\/approx\//.test(img.f||'')))?`<span class="badge approx">Approximate</span>`:'';
       const sku=row.src==='catalog'?r._sku:null;
       const priced = sku || null;
-      const oes=(row.oes||itemOes(row)).join('  ·  ');
+      const oeList=(row.oes||itemOes(row)).filter(Boolean);
+      const oes=oeList.slice(0,3).join('  ·  ')+(oeList.length>3?('  ·  +'+ (oeList.length-3) +' more'):'');
       const brand=row.brand||itemBrand(row);
       const title=row.title||r.cat||r._cat||'';
       const app=row.app||r.app||r._desc||'';
