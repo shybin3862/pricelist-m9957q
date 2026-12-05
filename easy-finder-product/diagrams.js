@@ -59,12 +59,69 @@ window.EFP_DIAGRAMS=[
 #diag-sheet .diag-item img{width:48px;height:48px;object-fit:cover;border-radius:6px;background:var(--hl,#eee)}
 #diag-sheet .home-lead{padding:0 12px}
 .diag-leg{font-size:12px;color:var(--mu);margin:6px 0 0}
+.diag-hot.is-empty .balloon{fill:#f3f3f3;stroke:#bdbdbd}
+.diag-hot.is-empty text{fill:#8a8a8a}
+.diag-hot.is-empty .leader{stroke:#c8c8c8}
+.diag-canvas.sel .diag-hot.is-empty,.diag-canvas.sel .part.is-empty{opacity:.22}
+.diag-list button.is-empty{opacity:.72}
+.diag-list button.is-empty .code{color:#8a8a8a}
+.diag-list button .empty-tag{font-size:10px;color:#8a8a8a;margin-left:6px;font-weight:650}
+#vin-diag .diag-canvas{width:100%;max-width:720px;margin:0 auto}
+#vin-diag-sheet{position:fixed;left:8px;right:8px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:20;margin:0;border:1px solid var(--bd);border-radius:12px 12px 0 0;background:var(--card,#fff);box-shadow:0 -8px 28px rgba(0,0,0,.28);max-height:52vh;overflow:auto}
+#vin-diag-sheet .diag-sheet-bar{display:flex;gap:10px;align-items:center;padding:10px 12px;background:#2b2b2b;color:#fff;position:sticky;top:0;z-index:1}
+#vin-diag-sheet .diag-qty{background:#fff;color:#111;font-weight:800;font-size:12px;padding:3px 8px;border-radius:4px;white-space:nowrap}
+#vin-diag-sheet .diag-code{font:700 14px ui-monospace,Menlo,Consolas,monospace}
+#vin-diag-sheet .diag-name{font-size:13px;flex:1}
+#vin-diag-sheet .diag-x{border:0;background:transparent;color:#fff;font-size:20px;line-height:1;padding:0 4px;cursor:pointer}
+#vin-diag-sheet .alt-item{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-top:1px solid var(--bd)}
+#vin-diag-sheet .alt-item img{width:72px;height:72px;object-fit:contain;object-position:center;padding:5px;box-sizing:border-box;border-radius:8px;background:#f7f7f7;border:1px solid var(--bd,#eee);flex-shrink:0}
+#vin-diag-sheet .home-lead,#vin-diag-sheet .vin-hint{padding:0 12px}
+#vin-diag-sheet h4{margin:10px 12px 0;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--cu,#C8102E)}
+#vin-diag-sheet h4.maybe{color:#8a6a00}
+#vin-diag-sheet .oe-row{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px}
 `;
     document.head.appendChild(s);
   }
 
   let current=null, selected=null;
   let pz={s:1,x:0,y:0};
+  window.efpDiagCtx=null;
+  function ctxEls(){
+    const c=window.efpDiagCtx||{};
+    const root=c.root;
+    if(root){
+      return {
+        tabs: root.querySelector('.diag-tabs'),
+        canvas: root.querySelector('.diag-canvas'),
+        list: root.querySelector('.diag-list'),
+        sheet: root.querySelector('.vin-diag-sheet') || document.getElementById('vin-diag-sheet'),
+        leg: root.querySelector('.vin-diag-leg') || root.querySelector('.diag-leg')
+      };
+    }
+    return {
+      tabs: $('diag-tabs'),
+      canvas: $('diag-stage'),
+      list: $('diag-list'),
+      sheet: $('diag-sheet')||$('diag-pop'),
+      leg: $('diag-leg')
+    };
+  }
+  function markSpotStates(canvas, list){
+    const fn=window.efpDiagCtx && window.efpDiagCtx.spotState;
+    if(!fn || !canvas) return;
+    canvas.querySelectorAll('.part[data-hot], .diag-hot[data-hot]').forEach(g=>{
+      const st=fn(g.getAttribute('data-hot'));
+      g.classList.toggle('is-empty', st==='grey');
+      g.classList.toggle('is-mapped', st==='mapped');
+    });
+    if(list){
+      list.querySelectorAll('[data-hot]').forEach(b=>{
+        const st=fn(b.dataset.hot);
+        b.classList.toggle('is-empty', st==='grey');
+        b.classList.toggle('is-mapped', st==='mapped');
+      });
+    }
+  }
 
   function applyPz(canvas){
     const w=canvas.querySelector('.diag-world');
@@ -151,26 +208,33 @@ window.EFP_DIAGRAMS=[
     return 'No vehicle selected — showing typical catalogue matches for each part.';
   }
 
-  window.efpRenderDiagram=function(id, hotId){
+  window.efpRenderDiagram=function(id, hotId, opts){
     injectCss();
+    if(opts) window.efpDiagCtx=opts;
     if(typeof window.efpSetDiags==='function') window.efpSetDiags(DIAGS);
-    const d=DIAGS.find(x=>x.id===id)||DIAGS[0];
+    const ctx=ctxEls();
+    const available=(opts && opts.diagrams && opts.diagrams.length)? opts.diagrams : DIAGS;
+    const d=available.find(x=>x.id===id)||available[0]||DIAGS[0];
     current=d;
-    const tabs=$('diag-tabs'), stage=$('diag-stage'), pop=$('diag-pop');
+    const tabs=ctx.tabs, pop=$('diag-pop');
     if(tabs){
-      tabs.innerHTML=DIAGS.map(x=>`<button type="button" class="chip ${x.id===d.id?'on':''}" data-diag="${esc(x.id)}">${esc(x.title)}</button>`).join('');
-      tabs.onclick=e=>{ const b=e.target.closest('[data-diag]'); if(b) window.efpRenderDiagram(b.dataset.diag); };
+      tabs.innerHTML=available.map(x=>`<button type="button" class="chip ${x.id===d.id?'on':''}" data-diag="${esc(x.id)}">${esc(x.title)}</button>`).join('');
+      tabs.onclick=e=>{ const b=e.target.closest('[data-diag]'); if(b) window.efpRenderDiagram(b.dataset.diag, null, window.efpDiagCtx); };
     }
-    // ensure layout wrappers
+    // ensure layout wrappers (main Parts diagrams section only)
     let main=document.querySelector('#diagram-sec .diag-main');
-    if(!main && stage){
-      main=document.createElement('div');
-      main.className='diag-main';
-      stage.replaceWith(main);
-      main.innerHTML=`<div class="diag-canvas" id="diag-stage"></div><div class="diag-list" id="diag-list"></div>`;
+    if(!window.efpDiagCtx || !window.efpDiagCtx.root){
+      const stage=$('diag-stage');
+      if(!main && stage){
+        main=document.createElement('div');
+        main.className='diag-main';
+        stage.replaceWith(main);
+        main.innerHTML=`<div class="diag-canvas" id="diag-stage"></div><div class="diag-list" id="diag-list"></div>`;
+      }
     }
-    const canvas=$('diag-stage');
-    const list=$('diag-list');
+    const els=ctxEls();
+    const canvas=els.canvas;
+    const list=els.list;
     if(canvas){
       canvas.className='diag-canvas';
       const marks=d.spots.map(balloon).join('');
@@ -201,16 +265,23 @@ window.EFP_DIAGRAMS=[
       });
     }
     if(list){
-      list.innerHTML=d.spots.map(s=>`<button type="button" data-hot="${esc(s.id)}" class="${s.side==='LH'?'lh':''}"><span class="code">${esc(s.code)}</span><span class="nm">${esc(s.title)}${s.star?' ★':''}</span></button>`).join('');
+      const stFn=window.efpDiagCtx && window.efpDiagCtx.spotState;
+      list.innerHTML=d.spots.map(s=>{
+        const empty=stFn && stFn(s.id)==='grey';
+        return `<button type="button" data-hot="${esc(s.id)}" class="${s.side==='LH'?'lh':''}${empty?' is-empty':''}"><span class="code">${esc(s.code)}</span><span class="nm">${esc(s.title)}${s.star?' ★':''}</span>${empty?'<span class="empty-tag">No part on file</span>':''}</button>`;
+      }).join('');
       list.onclick=e=>{ const b=e.target.closest('[data-hot]'); if(b) window.efpRenderHot(d, b.dataset.hot); };
     }
-    if(!$('diag-leg')){
+    markSpotStates(canvas, list);
+    if(!(window.efpDiagCtx && window.efpDiagCtx.root) && !$('diag-leg')){
       const p=document.createElement('p');
       p.className='diag-leg'; p.id='diag-leg';
       (main||canvas).after(p);
     }
-    const leg=$('diag-leg');
-    if(leg) leg.textContent=`${d.title} · tap a code or a part. Pinch to zoom, drag to pan. ${vehNote()} Drawings are original reference diagrams, not manufacturer artwork.`;
+    const leg=ctxEls().leg || $('diag-leg');
+    if(leg && !(window.efpDiagCtx && window.efpDiagCtx.keepLeg)){
+      leg.textContent=`${d.title} · tap a code or a part. Pinch to zoom, drag to pan. ${vehNote()} Drawings are original reference diagrams, not manufacturer artwork.`;
+    }
     if(hotId) window.efpRenderHot(d, hotId);
     else {
       selected=null;
@@ -238,8 +309,38 @@ window.EFP_DIAGRAMS=[
 
   window.efpRenderHot=function(d, hotId){
     const spot=(d||current||{}).spots.find(s=>s.id===hotId);
-    let pop=$('diag-pop');
     if(!spot) return;
+    selected=spot;
+    const els=ctxEls();
+    const canvas=els.canvas;
+    if(canvas){
+      canvas.classList.add('sel');
+      canvas.querySelectorAll('.part[data-hot]').forEach(g=>{
+        const on=g.getAttribute('data-hot')===hotId;
+        g.classList.toggle('is-on',on);
+        g.classList.toggle('lh', (g.getAttribute('data-side')||spot.side)==='LH' && on);
+      });
+      canvas.querySelectorAll('.diag-hot[data-hot]').forEach(g=>{
+        const on=g.getAttribute('data-hot')===hotId;
+        g.classList.toggle('is-on',on);
+        g.classList.toggle('lh', on && spot.side==='LH');
+        if(!on) g.classList.remove('lh');
+      });
+    }
+    const list=els.list;
+    if(list){
+      list.querySelectorAll('[data-hot]').forEach(b=>{
+        const on=b.dataset.hot===hotId;
+        b.classList.toggle('on',on);
+      });
+      const onb=list.querySelector(`[data-hot="${CSS.escape(hotId)}"]`);
+      if(onb) onb.scrollIntoView({block:'nearest'});
+    }
+    if(window.efpDiagCtx && typeof window.efpDiagCtx.renderHot==='function'){
+      window.efpDiagCtx.renderHot(d, hotId, spot);
+      return;
+    }
+    let pop=$('diag-pop');
     if(pop && pop.id!=='diag-sheet'){ pop.id='diag-sheet'; }
     pop=$('diag-sheet')||pop;
     if(!pop){
@@ -248,7 +349,6 @@ window.EFP_DIAGRAMS=[
       const sec=$('diagram-sec');
       if(sec) sec.appendChild(pop);
     }
-    selected=spot;
     const partsFn=window.efpPartsForSpot;
     const parts=partsFn?partsFn(spot).slice(0,12):[];
     const veh=!!(window.make||window.model!=null||window.year||window.eng);
@@ -266,43 +366,22 @@ window.EFP_DIAGRAMS=[
       return `<div class="diag-item" data-sku="${esc(r._sku)}">${img}<div><b>${esc(r._sku)}</b> · ${esc(r._brand)}<div>${esc(r._desc)}</div><div>${priceLabel(r)} · ${esc(avail(r))}</div>${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}</div></div>`;
     }).join(''):'<p class="home-lead">No matching parts in the catalogue for this selection.</p>'}`;
     pop.querySelector('.diag-x').onclick=()=>{ pop.hidden=true; clearHi(); };
-    const canvas=$('diag-stage');
-    if(canvas){
-      canvas.classList.add('sel');
-      canvas.querySelectorAll('.part[data-hot]').forEach(g=>{
-        const on=g.getAttribute('data-hot')===hotId;
-        g.classList.toggle('is-on',on);
-        g.classList.toggle('lh', (g.getAttribute('data-side')||spot.side)==='LH' && on);
-      });
-      canvas.querySelectorAll('.diag-hot[data-hot]').forEach(g=>{
-        const on=g.getAttribute('data-hot')===hotId;
-        g.classList.toggle('is-on',on);
-        g.classList.toggle('lh', (spot.side==='LH'));
-        if(!on) g.classList.remove('lh');
-        if(on && spot.side==='LH') g.classList.add('lh');
-      });
-    }
-    const list=$('diag-list');
-    if(list){
-      list.querySelectorAll('[data-hot]').forEach(b=>{
-        const on=b.dataset.hot===hotId;
-        b.classList.toggle('on',on);
-      });
-      const onb=list.querySelector(`[data-hot="${CSS.escape(hotId)}"]`);
-      if(onb) onb.scrollIntoView({block:'nearest'});
-    }
   };
 
   function clearHi(){
     selected=null;
-    const canvas=$('diag-stage');
+    const els=ctxEls();
+    const canvas=els.canvas;
     if(canvas){
       canvas.classList.remove('sel');
       canvas.querySelectorAll('.is-on').forEach(g=>g.classList.remove('is-on','lh'));
     }
-    const list=$('diag-list');
+    const list=els.list;
     if(list) list.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));
+    const sheet=els.sheet;
+    if(sheet && (window.efpDiagCtx && window.efpDiagCtx.root)) sheet.hidden=true;
   }
+  window.efpClearDiagHot=clearHi;
 
   window.efpInitDiagrams=function(){
     window.efpRenderDiagram('rear-suspension');

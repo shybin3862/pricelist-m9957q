@@ -669,6 +669,10 @@ body.efp-vin #vin-sec{border-bottom:0;padding-bottom:28px}
 .vin-alt-card .app{font-size:12px;margin:4px 0;white-space:pre-wrap}
 .vin-alt-card .meta{font-size:11px;color:var(--mu)}
 #vin-results[hidden],#vin-alt[hidden]{display:none}
+#vin-diag{margin:10px 0 16px}
+.vin-diag-h,.vin-list-h{margin:12px 0 6px;font-size:15px;color:var(--cu,#C8102E);font-weight:800}
+.vin-diag-note{margin:0 0 8px;font-size:12px;color:var(--mu);line-height:1.4}
+.vin-diag-note a{font-weight:700;color:var(--cu,#C8102E)}
 #vin-sec.has-results > .home-lead,
 #vin-sec.has-results > .vin-hint{display:none}
 #vin-sec.has-results h2{margin-bottom:6px}
@@ -847,6 +851,266 @@ body.efp-vin #vin-sec{border-bottom:0;padding-bottom:28px}
     </div>`;
   }
 
+
+  const FINDER_TYP={
+    'Shock absorbers':['shock absorber'],
+    'Brake pads':['brake pad'],
+    'Brake shoes':['brake shoe'],
+    'Brake disc rotors':['brake disc'],
+    'Suspension arms':['control arm','upper arm','lower arm'],
+    'Ignition coils':['ignition coil'],
+    'Water pumps':['water pump'],
+    'Clutches':['clutch kit / disc','clutch (other)','clutch release bearing','flywheel'],
+    'Filters':['oil filter (spin-on)','oil filter (cartridge)','air filter (panel)','cabin filter','fuel filter'],
+    'Lubricants & Fluids':['engine oil','chemical / additive']
+  };
+  function itemText(it){
+    if(it.src==='finder'){
+      const r=it.rec||{};
+      return [r.pos,r.desc,r.app,r.cat,r.make,(r.oe||[]).join(' ')].join(' \n ');
+    }
+    const r=it.rec||{};
+    const apps=(r._apps||[]).map(a=>((a.make||'')+' '+(a.model||''))).join(' ');
+    return [r._desc,r._cat,r._sub,apps,r._sku].join(' \n ');
+  }
+  function itemTyps(it){
+    const text=itemText(it);
+    const t=U(text);
+    let typs;
+    if(it.src==='catalog' && it.rec && it.rec._sub) typs=[it.rec._sub];
+    else typs=(FINDER_TYP[it.rec && (it.rec.cat||it.rec._cat)] || FINDER_TYP[it.type] || []).slice();
+    if(/STRUT/.test(t) && !typs.includes('strut')) typs=typs.concat(['strut']);
+    if(/\bUPPER ARM\b|\bUPPER CONTROL\b/.test(t)) typs=typs.concat(['upper arm']);
+    if(/\bLOWER ARM\b|\bLOWER CONTROL\b/.test(t)) typs=typs.concat(['lower arm']);
+    if(/\bCABIN|POLLEN|HABITACLE/.test(t)) typs=typs.concat(['cabin filter']);
+    else if(/\bAIR FILTER\b|\bAIR CLEANER\b/.test(t)) typs=typs.concat(['air filter (panel)']);
+    else if(/\bFUEL FILTER\b/.test(t)) typs=typs.concat(['fuel filter']);
+    else if(/\bOIL FILTER\b/.test(t)) typs=typs.concat(['oil filter (spin-on)','oil filter (cartridge)']);
+    if(/\bCLUTCH COVER\b|\bPRESSURE PLATE\b/.test(t)) typs=typs.concat(['clutch kit / disc','clutch (other)']);
+    if(/\bRELEASE BEARING\b|\bTHROW[ -]?OUT\b/.test(t)) typs=typs.concat(['clutch release bearing']);
+    if(/\bFLYWHEEL\b/.test(t)) typs=typs.concat(['flywheel']);
+    if(/\bSPARK PLUG\b/.test(t)) typs=typs.concat(['spark plug']);
+    if(/\bGLOW PLUG\b/.test(t)) typs=typs.concat(['glow plug']);
+    if(/\bBRAKE FLUID\b/.test(t)) typs=typs.concat(['chemical / additive','brake (other)']);
+    if(/\bCOOLANT\b|\bANTIFREEZE\b/.test(t)) typs=typs.concat(['chemical / additive']);
+    if(/\bENGINE OIL\b|\bMOTOR OIL\b/.test(t)) typs=typs.concat(['engine oil']);
+    return [...new Set(typs)];
+  }
+  function itemAxle(it){
+    if(it.src==='catalog' && it.rec && it.rec._armAxle && it.rec._armAxle!=='both') return it.rec._armAxle;
+    const t=U(itemText(it));
+    const front=/\bFRONT\b|\bFRT\b|\bFR\b/.test(t);
+    const rear=/\bREAR\b|\bRR\b/.test(t);
+    if(front && !rear) return 'front';
+    if(rear && !front) return 'rear';
+    const oes=itemOes(it).map(compact);
+    if(oes.length && itemTyps(it).includes('shock absorber')){
+      const f=oes.some(n=>/^(48510|48511|48515|48516)/.test(n));
+      const r=oes.some(n=>/^(48520|48521|48525|48530|48531|48532)/.test(n));
+      if(f && !r) return 'front';
+      if(r && !f) return 'rear';
+    }
+    return '';
+  }
+  function itemSide(it){
+    const t=U(itemText(it));
+    const lh=/\b(LH|L\.?H\.?|LEFT|L\/H)\b/.test(t);
+    const rh=/\b(RH|R\.?H\.?|RIGHT|R\/H)\b/.test(t);
+    if(lh && !rh) return 'LH';
+    if(rh && !lh) return 'RH';
+    return '';
+  }
+  function itemFitsSpot(it, spot){
+    const text=itemText(it);
+    const typs=itemTyps(it);
+    const typOk=spot.typ && spot.typ.length && typs.some(t=>spot.typ.includes(t));
+    const kwOk=spot.kw && spot.kw.test(text);
+    if(spot.kw){
+      if(!kwOk) return false;
+      if(spot.typ && spot.typ.length && !typOk) return false;
+    } else if(spot.typ && spot.typ.length){
+      if(!typOk) return false;
+    } else {
+      return false;
+    }
+    if(spot.must && !spot.must.test(text)) return false;
+    if(spot.mustNot && spot.mustNot.test(text)) return false;
+    const axle=itemAxle(it);
+    if(spot.axle==='front' && axle==='rear') return false;
+    if(spot.axle==='rear' && axle==='front') return false;
+    const side=itemSide(it);
+    if(spot.side==='LH' && side==='RH') return false;
+    if(spot.side==='RH' && side==='LH') return false;
+    return true;
+  }
+  function buildSpotMap(exact, maybe){
+    const diags=(window.EFP_DIAGRAMS||[]).slice();
+    const map={};
+    diags.forEach(d=>d.spots.forEach(s=>{ map[s.id]={diag:d.id, title:d.title, spot:s, exact:[], maybe:[]}; }));
+    exact.forEach(it=>{
+      diags.forEach(d=>d.spots.forEach(s=>{ if(itemFitsSpot(it,s)) map[s.id].exact.push(it); }));
+    });
+    maybe.forEach(it=>{
+      diags.forEach(d=>d.spots.forEach(s=>{ if(itemFitsSpot(it,s)) map[s.id].maybe.push(it); }));
+    });
+    return map;
+  }
+  function relevantDiagrams(spotMap){
+    const order=['front-suspension','rear-suspension','brakes','cooling','ignition','clutch','service'];
+    const titles={};
+    (window.EFP_DIAGRAMS||[]).forEach(d=>titles[d.id]=d);
+    const ids=order.filter(id=>{
+      const d=titles[id]; if(!d) return false;
+      return d.spots.some(s=>{
+        const m=spotMap[s.id];
+        return m && (m.exact.length||m.maybe.length);
+      });
+    });
+    return ids.map(id=>titles[id]).filter(Boolean);
+  }
+  function itemOes(it){
+    if(it.oes && it.oes.length) return it.oes.filter(Boolean);
+    if(it.src==='finder') return (it.rec&&it.rec.oe)||[];
+    if(it.src==='catalog' && it.rec) return [it.rec._sku].concat((root.RAW&&RAW.xrefs&&RAW.xrefs[it.rec._sku])||[]);
+    return [];
+  }
+  function itemImg(it){
+    if(it.src==='finder' && it.rec && it.rec.img){
+      return {f:it.rec.img, k:'approx', src:it.rec.src||'', alt: it.rec.src?('Approximate – '+it.rec.src):'Approximate typical part'};
+    }
+    const r=it.rec||{};
+    const im=(r._dispImgs||r._imgs||[])[0];
+    if(im&&im.f) return {f:im.f, k:im.k||'', src:im.src||'', typ:im.typ||'', alt: (im.k==='approx'?'Approximate typical part': (im.src||'Product photo'))};
+    return null;
+  }
+  function itemBrand(it){
+    if(it.src==='finder') return it.rec.origin || it.rec.make || '';
+    return (it.rec && it.rec._brand) || it.brand || '';
+  }
+
+  function mountVinDiagram(spotMap){
+    const root=$('vin-diag');
+    if(!root || typeof window.efpRenderDiagram!=='function') return;
+    const diags=relevantDiagrams(spotMap);
+    if(!diags.length){
+      root.innerHTML='<p class="vin-hint">No diagram positions matched the parts on file for this vehicle. The list below still shows every exact OE.</p>';
+      return;
+    }
+    const veh=STATE.veh||{};
+    const epc=epcLinks(veh)[0];
+    const epcHtml=epc?`<a href="${esc(epc.href)}" target="_blank" rel="noopener">${esc(epc.title)}</a>`:'';
+    root.innerHTML=`<h3 class="vin-diag-h">Parts diagram</h3>
+      <p class="vin-diag-note">Generic diagram – confirm OE in the OEM catalogue. ${epcHtml} Pinch to zoom, drag to pan. Tap a code. Callouts in grey have no part on file for this vehicle.</p>
+      <div class="diag-tabs"></div>
+      <div class="diag-main">
+        <div class="diag-canvas"></div>
+        <div class="diag-list"></div>
+      </div>`;
+    const opts={
+      root,
+      diagrams: diags,
+      keepLeg: true,
+      spotState: id=>{
+        const m=spotMap[id];
+        return (m && m.exact.length)?'mapped':'grey';
+      },
+      renderHot: (d, hotId, spot)=> renderVinSheet(d, spot, spotMap)
+    };
+    STATE.spotMap=spotMap;
+    STATE.vinDiags=diags;
+    window.efpRenderDiagram(diags[0].id, null, opts);
+  }
+
+  function renderVinSheet(d, spot, spotMap){
+    let sheet=$('vin-diag-sheet');
+    if(!sheet){
+      sheet=document.createElement('div');
+      sheet.id='vin-diag-sheet';
+      sheet.className='vin-diag-sheet';
+      document.body.appendChild(sheet);
+    }
+    const m=(spotMap||STATE.spotMap||{})[spot.id]||{exact:[],maybe:[]};
+    const veh=STATE.veh||{};
+    const epc=epcLinks(veh)[0];
+    const uniqueOes=[];
+    const seenOe=new Set();
+    m.exact.forEach(it=>{
+      itemOes(it).forEach(oe=>{
+        const k=compact(oe);
+        if(!k||seenOe.has(k)) return;
+        seenOe.add(k);
+        uniqueOes.push(oe);
+      });
+    });
+    const altSeen=new Set();
+    const alts=[];
+    uniqueOes.forEach(oe=>{
+      alternativesFor(oe).forEach(row=>{
+        const key=(row.src==='catalog'?'c:':'f:')+(row.src==='catalog'?row.rec._sku:row.rec.id);
+        if(altSeen.has(key)) return;
+        altSeen.add(key);
+        alts.push(row);
+      });
+    });
+    // Also include exact items themselves if they did not appear via OE cross-ref
+    m.exact.forEach(it=>{
+      const key=(it.src==='catalog'?'c:':'f:')+(it.src==='catalog'?(it.rec&&it.rec._sku): (it.rec&&it.rec.id));
+      if(!key||altSeen.has(key)) return;
+      altSeen.add(key);
+      alts.push({src:it.src, rec:it.rec, oes:itemOes(it), brand:itemBrand(it), title:it.type|| (it.rec&&(it.rec.cat||it.rec._cat))||'', app: it.src==='finder'?(it.rec.app||''):(it.rec._desc||''), make:it.rec&&it.rec.make||''});
+    });
+
+    function altCard(row, fromMaybe){
+      const r=row.rec||{};
+      const img=itemImg(row);
+      const imgTag=img?`<img src="${esc(img.f)}" alt="${esc(img.alt||'')}" width="72" height="72">`:`<span class="feat-ph" style="width:72px;height:72px;display:inline-block;background:#f7f7f7;border-radius:8px;border:1px solid #eee"></span>`;
+      const approx=(img&&(img.k==='approx'||/\/approx\//.test(img.f||'')))?`<span class="badge approx">Approximate</span>`:'';
+      const sku=row.src==='catalog'?r._sku:null;
+      const priced = sku || null;
+      const oes=(row.oes||itemOes(row)).join('  ·  ');
+      const brand=row.brand||itemBrand(row);
+      const title=row.title||r.cat||r._cat||'';
+      const app=row.app||r.app||r._desc||'';
+      return `<div class="alt-item">
+        ${imgTag}
+        <div>
+          <div class="oe" style="font:700 13px ui-monospace,Menlo,Consolas,monospace">${esc(oes)}</div>
+          <div class="meta">${esc([title, brand, row.make].filter(Boolean).join(' · '))}</div>
+          <div class="app" style="font-size:12px;margin:2px 0;white-space:pre-wrap">${esc(app)}</div>
+          ${approx}
+          ${priceBlock(priced||sku, row.src==='catalog'?r:null)}
+        </div>
+      </div>`;
+    }
+
+    let body='';
+    body+=`<p class="vin-hint">Generic diagram – confirm OE in the OEM catalogue.${epc?` <a href="${esc(epc.href)}" target="_blank" rel="noopener">${esc(epc.title)}</a>`:''}</p>`;
+    if(uniqueOes.length){
+      body+=`<h4>OEM numbers for this vehicle · ${uniqueOes.length}</h4><div class="oe-row" style="max-height:56px;overflow:auto">${uniqueOes.map(oe=>`<button type="button" class="vin-oe" data-oe="${esc(oe)}">${esc(oe)}</button>`).join('')}</div>`;
+    } else {
+      body+=`<p class="vin-hint"><b>No part on file</b> for this position on this vehicle. No OE number is invented.</p>`;
+    }
+    if(alts.length){
+      body+=`<h4>Alternatives</h4>`+alts.map(a=>altCard(a)).join('');
+    }
+    if(m.maybe.length){
+      body+=`<h4 class="maybe">May fit, confirm</h4><p class="vin-hint">These mention the model but do not confirm engine or year for this position.</p>`+
+        m.maybe.map(it=>altCard({src:it.src, rec:it.rec, oes:itemOes(it), brand:itemBrand(it), title:it.type, app:it.src==='finder'?(it.rec.app||''):(it.rec._desc||''), make:it.rec&&it.rec.make||''}, true)).join('');
+    }
+    sheet.hidden=false;
+    sheet.innerHTML=`<div class="diag-sheet-bar">
+      <span class="diag-qty">Qty ${esc(spot.qty==null?1:spot.qty)}</span>
+      <span class="diag-code">${esc(spot.code)}</span>
+      <span class="diag-name">${esc(spot.title)}${uniqueOes.length?'':' · No part on file'}</span>
+      <button type="button" class="diag-x" aria-label="Close">×</button>
+    </div>${body}`;
+    const x=sheet.querySelector('.diag-x');
+    if(x) x.onclick=()=>{ sheet.hidden=true; if(typeof window.efpClearDiagHot==='function') window.efpClearDiagHot(); };
+    sheet.querySelectorAll('[data-oe]').forEach(b=>{
+      b.addEventListener('click',()=>renderAlt(b.getAttribute('data-oe')));
+    });
+  }
+
   function renderResults(){
     const box=$('vin-results'); if(!box) return;
     const veh=STATE.veh;
@@ -863,15 +1127,20 @@ body.efp-vin #vin-sec{border-bottom:0;padding-bottom:28px}
     const types=new Set(exact.map(i=>i.type));
     const sum=`<p class="vin-sum"><b>${exact.length}</b> part${exact.length===1?'':'s'} in <b>${types.size}</b> type${types.size===1?'':'s'} that match this vehicle.`+
       (maybe.length?` <span style="color:var(--mu)">${maybe.length} more in “May fit, confirm”.</span>`:'')+`</p>`;
-    let html=renderCard(veh)+sum;
-    if(exact.length) html+=`<div class="vin-chart" aria-label="Parts by type">${renderChart(exact)}</div>`+renderGroups(exact);
-    else html+=`<p class="vin-hint">No Product Finder or catalogue lines match this exact vehicle. Try correcting the model, engine or year, or enter an OE number from the OEM catalogue.</p>`;
+    let listHtml='';
+    if(exact.length) listHtml+=`<div class="vin-chart" aria-label="Parts by type">${renderChart(exact)}</div>`+renderGroups(exact);
+    else listHtml+=`<p class="vin-hint">No Product Finder or catalogue lines match this exact vehicle. Try correcting the model, engine or year, or enter an OE number from the OEM catalogue.</p>`;
     if(maybe.length){
-      html+=`<div class="vin-maybe"><h4>May fit, confirm</h4><p class="vin-hint" style="margin:0 0 8px">These mention the model but do not state an engine or year (or only a broad name). They are not mixed into the exact list.</p>${renderGroups(maybe)}</div>`;
+      listHtml+=`<div class="vin-maybe"><h4>May fit, confirm</h4><p class="vin-hint" style="margin:0 0 8px">These mention the model but do not state an engine or year (or only a broad name). They are not mixed into the exact list.</p>${renderGroups(maybe)}</div>`;
     }
+    const html=renderCard(veh)+`<div id="vin-diag"></div><div class="vin-list-sec"><h3 class="vin-list-h">Parts list</h3>`+sum+listHtml+`</div>`;
     box.hidden=false;
     box.innerHTML=html;
     $('vin-alt').hidden=true;
+    const sheet=$('vin-diag-sheet'); if(sheet) sheet.hidden=true;
+    const spotMap=buildSpotMap(exact, maybe);
+    STATE.spotMap=spotMap;
+    mountVinDiagram(spotMap);
   }
 
   function priceBlock(sku, rec){
@@ -927,6 +1196,7 @@ body.efp-vin #vin-sec{border-bottom:0;padding-bottom:28px}
     const rows=alternativesFor(oe);
     STATE.altOe=oe;
     $('vin-results').hidden=true;
+    const sh=$('vin-diag-sheet'); if(sh) sh.hidden=true;
     box.hidden=false;
     let html=`<div class="vin-alt-head"><button type="button" id="vin-alt-back">Back to parts</button><h3 style="margin:0;font-size:16px">Alternatives for <span class="oe">${esc(oe)}</span></h3></div>
       <p class="vin-hint">Every Product Finder record and catalogue item that shares this OE (normalised, dashes ignored). Prices and stock only when they are on the price list — never invented.</p>
