@@ -400,7 +400,7 @@
     const {jsPDF}=window.jspdf;
     const doc=new jsPDF({unit:'mm', format:'a4', compress:true});
     const PW=210, PH=297, M=14, CW=PW-2*M, BOT=PH-18;
-    const NAVY='#1f2a44', RED='#C8102E', GRID='#c3c8d0', LBL='#f1f3f6', INK='#1b1f24', MUT='#6b7380', ORANGE='#c25400';
+    const NAVY='#1f2a44', RED='#0A5BD3', GRID='#c3c8d0', LBL='#f1f3f6', INK='#1b1f24', MUT='#6b7380', ORANGE='#c25400';
     const fill=h=>doc.setFillColor(...rgb(h)), tc=h=>doc.setTextColor(...rgb(h)), dc=h=>doc.setDrawColor(...rgb(h)), lw=w=>doc.setLineWidth(w);
     const font=(s,b)=>{doc.setFont('helvetica', b?'bold':'normal'); doc.setFontSize(s);};
     const T=(s,x,y,opt)=>doc.text(pdfSafe(s),x,y,opt||{});

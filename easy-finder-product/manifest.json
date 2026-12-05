@@ -1,13 +1,13 @@
 {
  "name": "Easy Finder Product",
  "short_name": "Easy Finder",
- "description": "Vehicle-first parts lookup \u2014 make, model, year and engine",
+ "description": "Vehicle-first parts lookup with prices \u2014 make, model, year and engine",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
  "background_color": "#ffffff",
- "theme_color": "#C8102E",
+ "theme_color": "#0A5BD3",
  "icons": [
   {
    "src": "icon-192.png",

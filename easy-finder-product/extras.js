@@ -251,7 +251,7 @@
 .modal p{margin:0 0 10px;color:var(--mu);font-size:13px}
 .modal input{margin:6px 0 10px}
 .modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1a1214;color:#fff;
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#0F1A2B;color:#fff;
   padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;z-index:30;transition:.2s}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #clist{overflow:auto;flex:1;padding:0 6px 8px;display:none}
@@ -1309,7 +1309,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     if(stage){
       const marks=d.spots.map(s=>`
         <g class="hot" data-hot="${esc(s.id)}" tabindex="0" role="button" aria-label="${esc(s.n+'. '+s.title)}">
-          <circle class="hot-hit" cx="${s.x}" cy="${s.y}" r="16" fill="#C8102E" fill-opacity="0.08" stroke="#C8102E" stroke-width="2"/>
+          <circle class="hot-hit" cx="${s.x}" cy="${s.y}" r="16" fill="#0A5BD3" fill-opacity="0.08" stroke="#0A5BD3" stroke-width="2"/>
           <circle class="hot-num" cx="${s.x}" cy="${s.y}" r="11"/>
           <text class="hot-n" x="${s.x}" y="${s.y+1}">${s.n}</text>
         </g>`).join('');

@@ -77,7 +77,7 @@ window.EFP_DIAGRAMS=[
 .diag-list{background:var(--card,#fff);border:1px solid var(--bd,#ddd);border-radius:12px;max-height:140px;overflow:auto;padding:6px 0}
 @media (min-width:900px){.diag-list{max-height:min(50vh,440px)}}
 .diag-list button{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;border:0;background:transparent;padding:7px 12px;font:inherit;color:inherit;cursor:pointer;border-left:3px solid transparent}
-.diag-list button .code{font:700 12px ui-monospace,Menlo,Consolas,monospace;min-width:52px;color:var(--cu,#C8102E)}
+.diag-list button .code{font:700 12px ui-monospace,Menlo,Consolas,monospace;min-width:52px;color:var(--cu,#0A5BD3)}
 .diag-list button .nm{font-size:12px;color:var(--tx,#222)}
 .diag-list button.on{background:rgba(11,92,173,.10);border-left-color:#0B5CAD}
 .diag-list button.on.rh{background:rgba(76,175,80,.12);border-left-color:#2e7d32}
@@ -109,7 +109,7 @@ window.EFP_DIAGRAMS=[
 #vin-diag-sheet .alt-item{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-top:1px solid var(--bd)}
 #vin-diag-sheet .alt-item img{width:72px;height:72px;object-fit:contain;object-position:center;padding:5px;box-sizing:border-box;border-radius:8px;background:#f7f7f7;border:1px solid var(--bd,#eee);flex-shrink:0}
 #vin-diag-sheet .home-lead,#vin-diag-sheet .vin-hint{padding:0 12px}
-#vin-diag-sheet h4{margin:10px 12px 0;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--cu,#C8102E)}
+#vin-diag-sheet h4{margin:10px 12px 0;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--cu,#0A5BD3)}
 #vin-diag-sheet h4.maybe{color:#8a6a00}
 #vin-diag-sheet .oe-row{display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px}
 `;
