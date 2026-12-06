@@ -851,6 +851,21 @@ html.dark .vin-chip,html.dark .vin-oe{border-color:rgba(255,255,255,.14)}
 .vin-bar .fill{background:linear-gradient(90deg,var(--blue),var(--blue-2))}
 
 /* subtle motion preferences */
+/* efp-v35 scan */
+.scan-preview{display:none;position:relative;margin:0 0 12px;border-radius:16px;overflow:hidden;background:#0b1220;aspect-ratio:3/4;max-height:42vh;box-shadow:var(--shadow-sm)}
+.scan-preview.on{display:block}
+.scan-preview video{width:100%;height:100%;object-fit:cover;display:block;background:#0b1220}
+.scan-frame{pointer-events:none;position:absolute;inset:16%;border:2px solid rgba(255,255,255,.88);border-radius:12px;box-shadow:0 0 0 999px rgba(11,18,32,.28)}
+.scan-frame:before,.scan-frame:after{content:"";position:absolute;width:22px;height:22px;border-color:#fff;border-style:solid}
+.scan-frame:before{top:-2px;left:-2px;border-width:3px 0 0 3px;border-radius:4px 0 0 0}
+.scan-frame:after{bottom:-2px;right:-2px;border-width:0 3px 3px 0;border-radius:0 0 4px 0}
+.scan-actions{flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.scan-alt{margin:0 0 12px}
+.scan-type-instead{background:none!important;border:0!important;box-shadow:none!important;color:var(--blue)!important;min-height:0;padding:4px 0!important;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+#scan-msg.scan-err{color:#8a1f11;background:rgba(198,40,40,.08);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+#scan-msg.scan-ok{color:#1a7f4e;background:rgba(26,127,78,.08);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+#scan-msg.scan-info{color:var(--mu);margin:0 0 12px}
+
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 <script>
@@ -977,7 +992,23 @@ html.dark .vin-chip,html.dark .vin-oe{border-color:rgba(255,255,255,.14)}
 <div id="scan-sheet" class="efp-sheet" hidden role="dialog" aria-labelledby="scan-title">
   <div class="sheet-grab"></div>
   <div class="sheet-hd"><h2 id="scan-title">Scan</h2><button type="button" class="sheet-x" data-close="scan-sheet" aria-label="Close">Close</button></div>
-  <p class="sheet-lead">Look up a VIN, enter a part number, or search by a photo from the camera or gallery.</p>
+  <p class="sheet-lead">Scan a barcode, QR code or part number with the camera, take a photo, or type the number below.</p>
+  <div id="scan-preview" class="scan-preview">
+    <video id="scan-video" playsinline webkit-playsinline muted autoplay></video>
+    <div class="scan-frame" aria-hidden="true"></div>
+  </div>
+  <div class="home-row scan-actions">
+    <button type="button" class="land-cta" id="scan-live-btn" style="margin:0" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
+      Scan with camera
+    </button>
+    <button type="button" class="land-scan" id="scan-cam-btn" style="margin:0">Take photo</button>
+    <button type="button" class="land-scan" id="scan-gal-btn" style="margin:0">Choose from gallery</button>
+  </div>
+  <p class="scan-alt"><button type="button" class="scan-type-instead" id="scan-type-instead">Type number instead</button></p>
+  <input type="file" id="scan-cam" accept="image/*" capture="environment" hidden>
+  <input type="file" id="scan-gal" accept="image/*" hidden>
+  <p class="sheet-lead" id="scan-msg" role="status"></p>
   <label class="oil-q">Chassis / VIN no. (from Mulkiya)
     <input id="scan-vin" maxlength="32" autocomplete="off" spellcheck="false" placeholder="e.g. JTMHV05J… or GRJ200-1234567" aria-label="Chassis or VIN number from the Mulkiya">
   </label>
@@ -986,16 +1017,6 @@ html.dark .vin-chip,html.dark .vin-oe{border-color:rgba(255,255,255,.14)}
     <input id="scan-pn" autocomplete="off" spellcheck="false" placeholder="Item no. / OEM / keyword" aria-label="Part number">
   </label>
   <div class="home-row" style="margin:0 0 14px"><button type="button" class="land-cta" id="scan-pn-go" style="margin:0">Find part</button></div>
-  <div class="home-row">
-    <button type="button" class="land-cta" id="scan-cam-btn" style="margin:0">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
-      Take photo
-    </button>
-    <button type="button" class="land-scan" id="scan-gal-btn" style="margin:0">Choose from gallery</button>
-  </div>
-  <input type="file" id="scan-cam" accept="image/*" capture="environment" hidden>
-  <input type="file" id="scan-gal" accept="image/*" hidden>
-  <p class="sheet-lead" id="scan-msg" role="status"></p>
 </div>
 <div id="oil-sheet" class="efp-sheet" hidden role="dialog" aria-labelledby="oil-title">
   <div class="sheet-grab"></div>
@@ -1404,6 +1425,7 @@ function applyTheme(dark, persist){
     document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){ m.setAttribute('content',c); });
   }
   function closeSheets(){
+    if(window.efpStopScanCamera) try{ window.efpStopScanCamera(); }catch(e){}
     ['hist-sheet','menu-sheet','scan-sheet','oil-sheet'].forEach(function(id){ var el=$(id); if(el) el.hidden=true; });
     if($('efp-shade')) $('efp-shade').hidden=true;
   }
@@ -1411,6 +1433,7 @@ function applyTheme(dark, persist){
     closeSheets();
     if($('efp-shade')) $('efp-shade').hidden=false;
     if($(id)) $(id).hidden=false;
+    if(id==='scan-sheet' && window.efpPrepareScan) try{ window.efpPrepareScan(); }catch(e){}
   }
   window.efpOpenSheet=openSheet;
   window.efpCloseSheets=closeSheets;
@@ -1551,19 +1574,6 @@ function applyTheme(dark, persist){
       var v=($('scan-pn')&&$('scan-pn').value||'').trim();
       closeSheets(); runDockQuery(v, !!v);
     };
-    if($('scan-cam-btn')) $('scan-cam-btn').onclick=function(){ $('scan-cam')&&$('scan-cam').click(); };
-    if($('scan-gal-btn')) $('scan-gal-btn').onclick=function(){ $('scan-gal')&&$('scan-gal').click(); };
-    function onScanFile(ev){
-      var f=ev.target.files&&ev.target.files[0]; ev.target.value='';
-      if(!f) return;
-      closeSheets();
-      window.efpShowApp(null);
-      window.efpHistAdd({q:'Photo search', kind:'image'});
-      if(typeof window.efpRunImageSearch==='function') window.efpRunImageSearch(f);
-      else if($('scan-msg')) $('scan-msg').textContent='Catalogue is still loading. Try the photo again in a moment.';
-    }
-    if($('scan-cam')) $('scan-cam').addEventListener('change', onScanFile);
-    if($('scan-gal')) $('scan-gal').addEventListener('change', onScanFile);
     var back=document.createElement('button');
     back.type='button'; back.className='efp-back'; back.id='efp-back'; back.setAttribute('aria-label','Home');
     back.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -1598,6 +1608,7 @@ function applyTheme(dark, persist){
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="diagrams.js"></script>
 <script src="extras.js"></script>
+<script src="scan.js"></script>
 <script src="cart.js"></script>
 <script src="finder.js"></script>
 <script src="vin.js"></script>
