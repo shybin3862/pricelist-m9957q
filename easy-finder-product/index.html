@@ -866,6 +866,222 @@ html.dark .vin-chip,html.dark .vin-oe{border-color:rgba(255,255,255,.14)}
 #scan-msg.scan-ok{color:#1a7f4e;background:rgba(26,127,78,.08);border-radius:12px;padding:10px 12px;margin:0 0 12px}
 #scan-msg.scan-info{color:var(--mu);margin:0 0 12px}
 
+
+/* efp-v36 carbon search — dark diagonal twill like the SB logo field; generated tile, not cropped from the emblem */
+:root{
+  --carbon-gold:#C4A56A;
+  --carbon-silver:#C5CCD4;
+  --carbon-text:#F4F6F8;
+  --carbon-muted:rgba(244,246,248,.78);
+  --carbon-tile:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAACbklEQVR42u3a0W7bMAwFUEqUbPd1wPb/f7nYFOk9qO261VQVYCuq6PaBSJT6BrAV4wY54dv3H6rKzJ3zNIvM67rmZSEiOY59302ViC7XU86j52ci6p+7CBGJCFGoD0xVVYno/bqZJeZx81U1rdsWmXPOnbOUEmPMOeclExHRaWY1vf7P2/XInNeVzQbNJ6KU80JEvfM86TxNtfMK1KPMdNB8VU10118I8WVL91yBQDR0PhElkUN+fyw/nqoauj/DRCRy1HcaMV9V03671SedMzhn+vIKmGo5Dill0Py6g6SeP2+aWSnldUWfr1vvFZA3x46Y796Dikg9o8wpxFBE9n0/zZjZu9vXt7ndftbGkXIOMY6en7r6gv7nPvKF890eNFXfaeQn9J12fkLfaee7PWiqvtPId3vQVH2nkc/r9qSq5/l8fH2sqlrKy8YLpiYiWkp99XI9xPh67OUcND+h77Tz0x/NcuK+483knenZ+o43013fTR6473jzvh30wH2n7x40cd/x5n076IH7jjc55QV9p5Gf0Hfa+df3oAn7jpd/vYMm7Dte/vUOmq7v+PnXO2i6vuPnuztotr7j5V/voAn7jpfv9qDZ+o6Xn9ZtQ99p52f0Hfgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+KDPzneb9Ie/N/01//nvWV8k/xco0rgt1bvMOQAAAABJRU5ErkJggg==");
+  --carbon-weave:
+    repeating-linear-gradient(135deg, rgba(255,255,255,.045) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(45deg, rgba(0,0,0,.32) 0 2px, transparent 2px 8px),
+    var(--carbon-tile);
+}
+.efp-carbon,
+.dock-search,
+.top,
+.search-panel,
+#hist-sheet .sheet-hd{
+  background-color:#0a0c0d !important;
+  background-image:var(--carbon-weave) !important;
+  background-size:auto, auto, 96px 96px !important;
+  background-repeat:repeat !important;
+  color:var(--carbon-text) !important;
+  border:1px solid rgba(197,204,212,.42) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.14),
+    0 0 0 1px rgba(196,165,106,.28),
+    0 8px 24px -8px rgba(0,0,0,.45) !important;
+}
+.dock-search{
+  border-radius:999px !important;
+}
+.search-panel{
+  position:relative;
+  border-radius:16px;
+  padding:14px 14px 16px;
+  margin:0 0 16px;
+  overflow:hidden;
+}
+.search-panel:before,
+.top:before,
+#hist-sheet .sheet-hd:before{
+  content:"";
+  position:absolute;
+  left:12px; right:12px; top:0;
+  height:2px;
+  border-radius:0 0 2px 2px;
+  background:linear-gradient(90deg, transparent, var(--carbon-gold) 18%, #E8D5A3 50%, var(--carbon-gold) 82%, transparent);
+  pointer-events:none;
+  z-index:1;
+}
+.top{
+  position:relative;
+  border-radius:16px;
+  padding:14px 14px 12px;
+  margin:0 0 10px;
+  overflow:hidden;
+}
+#hist-sheet .sheet-hd{
+  position:relative;
+  margin:-8px -20px 12px;
+  padding:14px 16px 12px;
+  border-radius:0;
+  border-left:0 !important;
+  border-right:0 !important;
+  border-top:0 !important;
+  align-items:center;
+}
+#hist-sheet .sheet-hd h2{
+  color:var(--carbon-text) !important;
+}
+#hist-sheet .sheet-hd .sheet-x{
+  background:rgba(255,255,255,.12) !important;
+  color:#fff !important;
+  border:1px solid rgba(197,204,212,.45) !important;
+}
+
+/* text + icons on carbon */
+.dock-search svg,
+#finder-sec .pf-search svg{
+  stroke:var(--carbon-silver) !important;
+  color:var(--carbon-silver) !important;
+}
+.dock-search input,
+.top input,
+.top select,
+.search-panel input,
+#finder-sec .pf-search input,
+#vin_q{
+  background:rgba(0,0,0,.28) !important;
+  color:var(--carbon-text) !important;
+  border:1px solid rgba(197,204,212,.4) !important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.35) !important;
+  caret-color:#fff;
+}
+.dock-search input{
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  color:var(--carbon-text) !important;
+}
+.dock-search input::placeholder,
+.top input::placeholder,
+.top select::placeholder,
+.search-panel input::placeholder,
+#finder-sec .pf-search input::placeholder,
+#vin_q::placeholder{
+  color:var(--carbon-muted) !important;
+  opacity:1 !important;
+}
+.dock-search:focus-within,
+.top input:focus,
+.top select:focus,
+.search-panel input:focus,
+#finder-sec .pf-search:focus-within,
+#vin_q:focus{
+  outline:0;
+  border-color:rgba(10,91,211,.85) !important;
+  box-shadow:0 0 0 3px rgba(10,91,211,.55), inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+.dock-search:focus-within{
+  border-color:rgba(10,91,211,.85) !important;
+}
+.search-panel h2,
+.search-panel .home-lead,
+.search-panel .vin-hint,
+.top #vt,
+.top .bar,
+.top label{
+  color:var(--carbon-text) !important;
+}
+.search-panel .home-lead,
+.search-panel .vin-hint,
+.top .bar{
+  color:var(--carbon-muted) !important;
+}
+.search-panel h2:before{
+  background:linear-gradient(180deg, var(--carbon-gold), #E8D5A3) !important;
+}
+#finder-sec .pf-search{
+  background:rgba(0,0,0,.32) !important;
+  border:1px solid rgba(197,204,212,.4) !important;
+  border-radius:999px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+#finder-sec .pf-search input{
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  color:var(--carbon-text) !important;
+}
+.search-panel .home-row input,
+#vin_q{
+  border-radius:12px;
+}
+
+/* chips / filters / ghost buttons on carbon — AA contrast */
+.top .chip,
+.search-panel .chip,
+.top .filters select{
+  background:rgba(255,255,255,.08) !important;
+  color:var(--carbon-text) !important;
+  border:1px solid rgba(197,204,212,.45) !important;
+  box-shadow:none !important;
+}
+.top .chip.on,
+.search-panel .chip.on{
+  background:linear-gradient(180deg,var(--blue-2),var(--blue)) !important;
+  color:#fff !important;
+  border-color:transparent !important;
+  box-shadow:var(--btn-sh) !important;
+}
+.top button.ghost,
+.search-panel button.ghost{
+  background:rgba(255,255,255,.1) !important;
+  color:var(--carbon-text) !important;
+  border:1px solid rgba(197,204,212,.5) !important;
+}
+.search-panel #vin_go,
+.top #csv,
+.top #more{
+  /* primary / actions stay blue or chrome; #more is ghost in markup */
+}
+/* keep result cards, tiles, diagrams, product photos on the light page surface */
+#finder-sec .pf-tiles,
+#finder-sec #pf-results,
+#finder-sec .pf-card,
+#finder-sec .feat-grid,
+#vin-sec #vin-results,
+#vin-sec #vin-alt,
+#vin-sec .vin-card,
+#diag-stage,
+.diag-canvas,
+.feat-card{
+  background-image:none;
+}
+#finder-sec #pf-status{
+  color:var(--mu);
+}
+/* same treatment in light and dark — the weave is already dark */
+html.dark .dock-search,
+html.dark .top,
+html.dark .search-panel,
+html.dark #hist-sheet .sheet-hd{
+  background-color:#0a0c0d !important;
+  background-image:var(--carbon-weave) !important;
+  color:var(--carbon-text) !important;
+  border-color:rgba(197,204,212,.42) !important;
+}
+html.dark .dock-search svg,
+html.dark #finder-sec .pf-search svg{stroke:var(--carbon-silver) !important}
+html.dark .dock-search input,
+html.dark .top input,
+html.dark .search-panel input,
+html.dark #finder-sec .pf-search input{color:var(--carbon-text) !important}
+
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 <script>
@@ -1053,6 +1269,7 @@ html.dark .vin-chip,html.dark .vin-oe{border-color:rgba(255,255,255,.14)}
   <div class="main">
 <div id="home-front"><section class="home-sec" id="featured-sec"><h2>Featured parts</h2><p class="home-lead">A few items from the catalogue, shown straight away while the full list loads.</p><div class="feat-grid"><a class="feat-card" data-sku="20793L" href="#part=20793L"><img src="images/20793L_fdcc57524d071f13.webp" alt="Photo" width="160" height="160" loading="lazy"><div class="feat-body"><b>20793L</b><div class="feat-desc">ENGINE OIL SPECIAL TEC AA 5W-20 4/5L</div><div class="feat-brand">MOLY</div><div class="price"><span class="cur">AED</span> <b>667.80</b> <small>incl. 5% VAT</small> <span class="pk">· 4 × 5 L</span></div><span class="badge">Photo</span></div></a><a class="feat-card" data-sku="2451L" href="#part=2451L"><img src="images/2451L_c1b185efb82e97a5.webp" alt="Photo" width="160" height="160" loading="lazy"><div class="feat-body"><b>2451L</b><div class="feat-desc">ENGINE OIL SYNTH ENERGY 0W-40 4/4L</div><div class="feat-brand">MOLY</div><div class="price"><span class="cur">AED</span> <b>681.66</b> <small>incl. 5% VAT</small> <span class="pk">· 4 × 4 L</span></div><span class="badge">Photo</span></div></a><a class="feat-card" data-sku="21590L" href="#part=21590L"><img src="images/21590L_bf18406bb6d73625.webp" alt="Photo" width="160" height="160" loading="lazy"><div class="feat-body"><b>21590L</b><div class="feat-desc">ENGINE OIL TOURING HIGH TECH SPECIAL 20W-50 12/1L</div><div class="feat-brand">MOLY</div><div class="price"><span class="cur">AED</span> <b>419.58</b> <small>incl. 5% VAT</small> <span class="pk">· 12 × 1 L</span></div><span class="badge">Photo</span></div></a><a class="feat-card" data-sku="21161L" href="#part=21161L"><img src="images/21161L_cc09e4b0f307ae37.webp" alt="Photo" width="160" height="160" loading="lazy"><div class="feat-body"><b>21161L</b><div class="feat-desc">BRAKE FLUID DOT 5.1 6/500ML</div><div class="feat-brand">MOLY</div><div class="price"><span class="cur">AED</span> <b>172.62</b> <small>incl. 5% VAT</small> <span class="pk">· 6 × 500 mL</span></div><span class="badge">Photo</span></div></a><a class="feat-card" data-sku="21146L" href="#part=21146L"><img src="images/21146L_bc9acf18289eda34.webp" alt="Photo" width="160" height="160" loading="lazy"><div class="feat-body"><b>21146L</b><div class="feat-desc">RADIATOR ANTI FREEZE KFS 2001/12 PLUS FLUID RED COLOUR 4/5L</div><div class="feat-brand">MOLY</div><div class="price"><span class="cur">AED</span> <b>469.98</b> <small>incl. 5% VAT</small> <span class="pk">· 4 × 5 L</span></div><span class="badge">Photo</span></div></a><a class="feat-card" data-sku="W 719/30" href="#part=W 719/30"><img src="images/W_719_30_421dc336a2a5028f.webp" alt="Source: MANN-FILTER" width="160" height="160" loading="lazy"><div class="feat-body"><b>W 719/30</b><div class="feat-desc">OIL FILTER-GOLF III/VI VW 034115561A CAR MANN</div><div class="feat-brand">MANN</div><div class="price none">Price on request</div><span class="badge">Source: MANN-FILTER</span></div></a><a class="feat-card" data-sku="C 15 143/1" href="#part=C 15 143/1"><img src="images/C_15_143_1_f07e715324e08b3b.webp" alt="Source: MANN-FILTER" width="160" height="160" loading="lazy"><div class="feat-body"><b>C 15 143/1</b><div class="feat-desc">AIR FILTER BM 13712247444 CAR MANN</div><div class="feat-brand">MANN</div><div class="price none">Price on request</div><span class="badge">Source: MANN-FILTER</span></div></a><a class="feat-card" data-sku="CU 24 004" href="#part=CU 24 004"><img src="images/CU_24_004_2122215db5a5c319.webp" alt="Source: MANN-FILTER" width="160" height="160" loading="lazy"><div class="feat-body"><b>CU 24 004</b><div class="feat-desc">CABIN AIR FILTER HY 97133-2E250 TUCSON MANN</div><div class="feat-brand">MANN</div><div class="price none">Price on request</div><span class="badge">Source: MANN-FILTER</span></div></a><a class="feat-card" data-sku="WK 69" href="#part=WK 69"><img src="images/WK_69_502b1fe49b1e8bd7.webp" alt="Source: MANN-FILTER" width="160" height="160" loading="lazy"><div class="feat-body"><b>WK 69</b><div class="feat-desc">FUEL FILTER AU 1K0201051C A1(8X) MANN</div><div class="feat-brand">MANN</div><div class="price none">Price on request</div><span class="badge">Source: MANN-FILTER</span></div></a><a class="feat-card" data-sku="KYB-SM5201" href="#part=KYB-SM5201"><img src="images/KYB-SM5201_6a78bac2051de5ef.webp" alt="Source: rockauto.com" width="160" height="160" loading="lazy"><div class="feat-body"><b>KYB-SM5201</b><div class="feat-desc">MOUNTING KIT HY ACCENT FRONT RH/LH 200001- KYB</div><div class="feat-brand">KYB</div><div class="price none">Price on request</div><span class="badge">Source: rockauto.com</span></div></a><a class="feat-card" data-sku="KYB-SM5148" href="#part=KYB-SM5148"><img src="images/KYB-SM5148_269d66e961d122ab.webp" alt="Source: rockauto.com" width="160" height="160" loading="lazy"><div class="feat-body"><b>KYB-SM5148</b><div class="feat-desc">MOUNTING KIT HY ACCENT REAR RH/LH 199501-200001 KYB</div><div class="feat-brand">KYB</div><div class="price none">Price on request</div><span class="badge">Source: rockauto.com</span></div></a><a class="feat-card" data-sku="A1N005" href="#part=A1N005"><img src="images/approx/brake-pad-jpg.webp" alt="Approximate – typical brake pad" width="160" height="160" loading="lazy"><div class="feat-body"><b>A1N005</b><div class="feat-desc">BRAKE PAD FRONT LE 04465-60190/SN101P LX470 199801-200707 ADVICS</div><div class="feat-brand">ADVICS</div><div class="price none">Price on request</div><span class="badge approx">Approximate – typical brake pad</span></div></a></div></section>
 <section class="home-sec" id="vin-sec">
+  <div class="search-panel">
   <h2>Chassis / VIN no. (from Mulkiya)</h2>
   <p class="home-lead">Enter the 17-character VIN or the Japanese frame number printed on the Mulkiya (for example GRJ200-1234567 or KDH223-1234567). A Mulkiya card number or number plate cannot be looked up — there is no public data for those.</p>
   <div class="home-row">
@@ -1060,6 +1277,7 @@ html.dark .vin-chip,html.dark .vin-oe{border-color:rgba(255,255,255,.14)}
     <button type="button" id="vin_go">Find parts</button>
   </div>
   <p class="vin-hint">Decoded offline from the chassis / VIN. An online US check is used only as a bonus when the network is available; GCC vehicles often decode poorly there. Results are for this vehicle only — not every variant of the brand. Confirm fitment before sale.</p>
+  </div>
   <p class="home-msg" id="vin_msg" role="status"></p>
   <div id="vin-results" hidden></div>
   <div id="vin-alt" hidden></div>
@@ -1154,15 +1372,17 @@ html.dark .vin-chip,html.dark .vin-oe{border-color:rgba(255,255,255,.14)}
 <!-- /efp-v17-aisin-sec -->
 <!-- efp-v23-finder-sec -->
 <section class="home-sec" id="finder-sec">
+  <div class="search-panel">
   <h2>Product Finder</h2>
   <p class="home-lead">Search this cross-reference catalogue by OE number or vehicle. Prices and stock appear only when the same OE is already on the price list. Photos are approximate typical parts, not the exact item.</p>
-  <div class="pf-tiles" id="pf-tiles"></div>
   <div class="pf-search">
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>
     <input id="pf-q" type="search" placeholder="OE number or vehicle, e.g. 48510-AE031 or hiace 2TR" autocomplete="off" enterkeyhint="search" aria-label="Search Product Finder">
   </div>
   <div class="chips" id="pf-cat-chips"></div>
   <div class="chips" id="pf-make-chips"></div>
+  </div>
+  <div class="pf-tiles" id="pf-tiles"></div>
   <p id="pf-status"></p>
   <div class="feat-grid" id="pf-results"></div>
 </section>
