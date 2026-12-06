@@ -12,10 +12,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="application-name" content="Easy Finder Product">
 <title>Easy Finder Product</title>
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json?v=32">
+<link rel="apple-touch-icon" href="icon-180.png?v=32">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=32">
+<link rel="icon" href="icon-192.png?v=32">
 <script>
 (function(){
   try{
@@ -231,7 +231,7 @@ html.efp-skip-land #efp-land{display:none}
 }
 .land-logo{
   position:static;
-  width:40px;height:40px;border-radius:50%;object-fit:contain;
+  width:32px;height:32px;border-radius:50%;object-fit:contain;
   box-shadow:0 2px 8px rgba(0,0,0,.08);
   flex-shrink:0;
 }
@@ -399,7 +399,7 @@ body.efp-app .efp-back{
 .sheet-item svg{width:22px;height:22px;stroke:#111;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .sheet-item small{display:block;font-weight:500;color:#666;font-size:12px}
 .sheet-brand{display:flex;align-items:center;gap:10px;padding:6px 0 12px;border-bottom:1px solid #eee;margin-bottom:8px}
-.sheet-brand img{width:44px;height:44px;border-radius:50%;object-fit:contain}
+.sheet-brand img{width:34px;height:34px;border-radius:50%;object-fit:contain}
 .sheet-brand b{display:block;font-size:16px}
 .sheet-brand span{font-size:12px;color:#666}
 .oil-path{margin:0 0 10px;font-size:13px;color:#333;font-weight:600}
@@ -605,7 +605,8 @@ header{padding:10px 14px;gap:10px;min-height:58px;
   box-shadow:0 1px 0 rgba(255,255,255,.10) inset,0 10px 26px -10px rgba(11,42,91,.6)}
 header:after{height:1px;background:rgba(255,255,255,.16)}
 header>div{min-width:0}
-header .logo{width:36px;height:36px;background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 4px 10px rgba(0,0,0,.25)}
+header .logo{width:28px;height:28px;background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 4px 10px rgba(0,0,0,.25)}
+@media(min-width:800px){header .logo{width:30px;height:30px}}
 header h1{font-size:16px;font-weight:800;line-height:1.1;letter-spacing:-.015em;text-shadow:none;text-wrap:balance}
 header .sub{display:none}
 @media(min-width:800px){header{padding:12px 24px}header h1{font-size:19px}header .sub{display:block;font-size:12px;opacity:.82;margin-top:2px}}
@@ -835,7 +836,7 @@ html.dark .vin-chip,html.dark .vin-oe{border-color:rgba(255,255,255,.14)}
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v16l-6-3.2L6 21V5a1 1 0 0 1 1-1z"/></svg>
     Search history
   </button>
-  <img class="land-logo" src="logo.png" width="40" height="40" alt="Easy Finder Product">
+  <img class="land-logo" src="logo.png" width="32" height="32" alt="Easy Finder Product">
   </div>
   <div class="land-copy">
     <h1 class="land-h">Searched?<br>Found!</h1>
@@ -887,7 +888,7 @@ html.dark .vin-chip,html.dark .vin-oe{border-color:rgba(255,255,255,.14)}
 <div id="menu-sheet" class="efp-sheet" hidden role="dialog" aria-labelledby="menu-title">
   <div class="sheet-grab"></div>
   <div class="sheet-brand">
-    <img src="logo.png" width="44" height="44" alt="">
+    <img src="logo.png" width="34" height="34" alt="">
     <div><b id="menu-title">Easy Finder Product</b><span>Parts, lubricants and prices</span></div>
   </div>
   <div class="sheet-list">
@@ -948,7 +949,7 @@ html.dark .vin-chip,html.dark .vin-oe{border-color:rgba(255,255,255,.14)}
 </div>
 <!-- /efp-v16-land -->
 <header>
-  <img class="logo" src="logo.png" width="40" height="40" alt="">
+  <img class="logo" src="logo.png" width="28" height="28" alt="">
   <div>
     <h1>Easy Finder <span>Product</span></h1>
     <div class="sub">SHYBIN — vehicle-first parts lookup with prices · make → model → year / engine</div>
