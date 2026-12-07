@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-05",
+  "convention": "From 2026-12-05, prices the user sends are treated as ex VAT by default unless they explicitly say otherwise. incl. VAT = ex VAT \u00d7 1.05.",
+  "source": "User confirmation: Exclusive vat then add vat. Corrects ENOC 200111-513 and the 9 December Caltex items previously stored as incl. VAT.",
+  "prices": {
+    "200111-513": {
+      "e": 405.0,
+      "v": 425.25
+    },
+    "500292NJL": {
+      "e": 270.0,
+      "v": 283.5
+    },
+    "TC500292-LPL": {
+      "e": 335.0,
+      "v": 351.75
+    },
+    "500746NJL": {
+      "e": 265.0,
+      "v": 278.25
+    },
+    "TC500746-LPL": {
+      "e": 325.0,
+      "v": 341.25
+    },
+    "500205-065": {
+      "e": 265.0,
+      "v": 278.25
+    },
+    "500205-070": {
+      "e": 325.0,
+      "v": 341.25
+    },
+    "500005-065": {
+      "e": 215.0,
+      "v": 225.75
+    },
+    "500005-070": {
+      "e": 270.0,
+      "v": 283.5
+    },
+    "500259-065": {
+      "e": 165.0,
+      "v": 173.25
+    }
+  }
+}

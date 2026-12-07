@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A5BD3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07142E" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Easy Finder">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="Easy Finder Product">
+<title>Easy Finder Product</title>
+<link rel="manifest" href="manifest.json?v=33">
+<link rel="apple-touch-icon" href="icon-180.png?v=33">
+<link rel="apple-touch-startup-image" href="splash-640x1136.png?v=33" media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-750x1334.png?v=33" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1242x2208.png?v=33" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1125x2436.png?v=33" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-828x1792.png?v=33" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1242x2688.png?v=33" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1080x2340.png?v=33" media="screen and (device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1170x2532.png?v=33" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1284x2778.png?v=33" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1179x2556.png?v=33" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1290x2796.png?v=33" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1206x2622.png?v=33" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="splash-1320x2868.png?v=33" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=33">
+<link rel="icon" href="icon-192.png?v=33">
+<script>
+(function(){
+  try{
+    var t=localStorage.getItem('efp-theme')||localStorage.getItem('cef-theme')||localStorage.getItem('af2Theme');
+    var dark=t==='d'||(t!=='l'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if(dark) document.documentElement.classList.add('dark');
+  }catch(e){}
+  try{
+    var h=location.hash||'';
+    if(/^#part=/.test(h)) document.documentElement.classList.add('efp-skip-land');
+  }catch(e2){}
+})();
+</script>
+<style>
+:root{
+  --navy:#0B2A5B;--cu:#0A5BD3;--gold:#ffffff;--teal:#0A5BD3;--vio:#0A5BD3;
+  --bg:#F4F7FC;--card:#ffffff;--tx:#0F1A2B;--mu:#5B6B82;--bd:#DDE5F0;--hl:#E9F1FD;
+  --hdr1:#0B2A5B;--hdr2:#0A5BD3;--hdr3:#2B7BEA;
+  --shadow:0 10px 28px rgba(10,91,211,.14),0 2px 6px rgba(10,91,211,.08);
+  --shadow-sm:0 4px 14px rgba(10,91,211,.10);
+  --inset:inset 0 1px 0 rgba(255,255,255,.8);
+  --btn-sh:0 6px 16px rgba(10,91,211,.35),inset 0 1px 0 rgba(255,255,255,.35);
+  --theme-light:#0A5BD3;--theme-dark:#07142E;
+}
+html.dark,html.dark body,body.dark{
+  --navy:#07142E;--cu:#5AA2FF;--gold:#ffffff;--teal:#5AA2FF;--vio:#5AA2FF;
+  --bg:#0B1220;--card:#121C30;--tx:#EEF3FB;--mu:#9FB0C9;--bd:#243350;--hl:#17243D;
+  --hdr1:#07142E;--hdr2:#0B2A5B;--hdr3:#0A5BD3;
+  --shadow:0 12px 32px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.05);
+  --shadow-sm:0 4px 16px rgba(0,0,0,.35);
+  --inset:inset 0 1px 0 rgba(255,255,255,.08);
+  --btn-sh:0 6px 18px rgba(10,91,211,.35),inset 0 1px 0 rgba(255,255,255,.16);
+  color-scheme:dark;
+}
+html{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font:14px system-ui,Segoe UI,Arial,sans-serif;background:
+  radial-gradient(1200px 500px at 0% -10%,rgba(10,91,211,.10),transparent 50%),
+  radial-gradient(900px 400px at 100% 0%,rgba(43,123,234,.08),transparent 45%),
+  var(--bg);color:var(--tx);height:100vh;display:flex;flex-direction:column}
+header{background:linear-gradient(125deg,var(--hdr1) 0%,var(--hdr2) 48%,var(--hdr3) 100%);
+  color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0;
+  box-shadow:0 8px 24px rgba(10,91,211,.30);position:relative;z-index:4}
+header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:linear-gradient(90deg,#ffffff,#0A5BD3,#ffffff)}
+header .logo{width:40px;height:40px;flex-shrink:0;border-radius:50%;object-fit:contain;
+  box-shadow:0 4px 12px rgba(0,0,0,.28),0 0 0 2px rgba(255,255,255,.35)}
+@media(min-width:800px){header .logo{width:44px;height:44px}}
+header h1{margin:0;font-size:20px;font-weight:800;letter-spacing:.01em;text-shadow:0 2px 8px rgba(0,0,0,.25)}
+header h1 span{color:#fff}
+header .sub{opacity:.9;font-size:12px}
+.theme-toggle{margin-left:auto;width:40px;height:40px;padding:0;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.35);color:#fff;box-shadow:var(--inset),0 4px 10px rgba(0,0,0,.2);
+  cursor:pointer}
+.theme-toggle:hover{background:rgba(255,255,255,.24)}
+.theme-toggle svg{width:20px;height:20px;fill:currentColor}
+.theme-toggle .sun{display:none}
+html.dark .theme-toggle .sun,body.dark .theme-toggle .sun{display:block}
+html.dark .theme-toggle .moon,body.dark .theme-toggle .moon{display:none}
+button{background:linear-gradient(180deg,#2B7BEA 0%,#0A5BD3 55%,#083F94 100%);color:#fff;border:0;
+  border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:700;
+  box-shadow:var(--btn-sh)}
+button:active{transform:translateY(1px)}
+button.ghost{background:var(--card);border:1px solid var(--bd);color:var(--tx);
+  box-shadow:var(--shadow-sm),var(--inset)}
+.wrap{display:grid;grid-template-columns:250px 1fr;gap:14px;padding:14px;flex:1;min-height:0}
+.side,.main{background:var(--card);border:1px solid var(--bd);border-radius:16px;
+  display:flex;flex-direction:column;min-height:0;box-shadow:var(--shadow),var(--inset)}
+.side h3{margin:12px 12px 6px;font-size:12px;color:var(--cu);text-transform:uppercase;letter-spacing:.04em;font-weight:800}
+input,select{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;
+  background:var(--bg);color:var(--tx);font:inherit;box-shadow:inset 0 1px 3px rgba(10,91,211,.06)}
+input:focus,select:focus{outline:0;border-color:var(--cu);box-shadow:0 0 0 3px rgba(10,91,211,.22)}
+#mlist,#vlist{overflow:auto;flex:1;padding:0 6px 8px}
+.v{padding:7px 10px;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.v:hover{background:var(--hl)}.v.on{background:linear-gradient(135deg,#0B2A5B,#0A5BD3);color:#fff;box-shadow:0 4px 12px rgba(10,91,211,.35)}
+.v small{color:var(--mu);flex-shrink:0}.v.on small{color:#DBE8FB}
+.top{padding:12px;border-bottom:1px solid var(--bd)}
+#vt{font-size:18px;font-weight:800;margin-bottom:8px}#vt b{color:var(--cu)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.filters select{width:auto;min-width:140px;background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--bd);border-radius:16px;padding:5px 12px;cursor:pointer;font-size:12px;
+  background:var(--card);color:var(--tx);font-weight:600;box-shadow:var(--shadow-sm)}
+.chip.on{background:linear-gradient(180deg,#2B7BEA,#0A5BD3);color:#fff;border-color:transparent;box-shadow:var(--btn-sh)}
+.bar{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--mu)}
+.bar .sp{flex:1}
+.tbl{overflow:auto;flex:1}
+table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;background:linear-gradient(135deg,var(--hdr1),var(--hdr2));color:#fff;text-align:left;padding:8px 7px;font-size:12px;z-index:1;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+td{padding:7px 7px;border-bottom:1px solid var(--bd);font-size:13px;vertical-align:top}
+tr:hover td{background:var(--hl);cursor:pointer}
+.tag{display:inline-block;background:linear-gradient(180deg,var(--bd),transparent);border:1px solid var(--bd);
+  border-radius:6px;padding:1px 6px;margin:1px;font-size:11px;box-shadow:var(--inset)}
+#det{position:fixed;right:0;top:0;bottom:0;width:380px;background:var(--card);border-left:3px solid var(--cu);
+  padding:18px;transform:translateX(100%);transition:.2s;overflow:auto;box-shadow:-12px 0 40px rgba(10,91,211,.22);z-index:6}
+#det.open{transform:none}
+#det h2{color:var(--cu);margin-top:0;word-break:break-all}
+#det .k{color:var(--mu);font-size:12px;margin-top:10px}
+footer{text-align:center;font-size:12px;color:var(--mu);padding:8px 12px;flex-shrink:0}
+
+#home-front{padding:12px 12px 0}
+.home-sec{margin:0 0 16px;padding:0 0 14px;border-bottom:1px solid var(--bd)}
+.home-sec h2{margin:0 0 4px;font-size:16px;color:var(--cu);font-weight:800}
+.home-lead{margin:0 0 10px;color:var(--mu);font-size:12px}
+.home-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.home-row input{flex:1;min-width:180px}
+.home-msg{margin:8px 0 0;font-size:13px;color:var(--mu);min-height:1.2em}
+.home-grid-var{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0 0 8px}
+.home-grid-var label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.03em}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.feat-card{display:flex;gap:10px;align-items:flex-start;padding:8px;border:1px solid var(--bd);border-radius:12px;
+  background:var(--card);color:inherit;text-decoration:none;box-shadow:var(--shadow-sm);min-height:96px}
+.feat-card:hover{border-color:var(--cu)}
+.feat-card img,.feat-ph{width:80px;height:80px;object-fit:contain;object-position:center;padding:6px;box-sizing:border-box;border-radius:8px;background:#f7f7f7;border:1px solid var(--bd);flex-shrink:0}
+.feat-body{min-width:0}
+.feat-body b{font-size:13px}
+.feat-desc{font-size:12px;margin:2px 0;color:var(--tx)}
+.feat-brand{font-size:11px;color:var(--mu)}
+.feat-card .price{margin-top:4px}
+.feat-card .badge{margin-top:4px}
+#cat-status{margin:0;padding:10px 12px;font-size:13px;color:var(--mu)}
+.add-photo{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stk{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px}
+.stk.ok{background:#e5f6ec;color:#146c36}
+.stk.out{background:#fde8e8;color:#8a1f1f}
+.stk.ask{background:var(--hl);color:var(--mu)}
+html.dark .stk.ok,body.dark .stk.ok{background:#14331e;color:#8ee0a8}
+html.dark .stk.out,body.dark .stk.out{background:#3a1515;color:#f0a0a0}
+.diag-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.diag-stage{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:8px;overflow:auto;color:var(--tx)}
+.diag-stage svg{display:block;width:100%;max-width:720px;margin:0 auto;height:auto}
+.hot{cursor:pointer}
+.hot:hover .hot-hit{stroke:var(--cu);stroke-width:3}
+.hot-num{fill:#0A5BD3;stroke:#fff;stroke-width:1.2}
+.hot-n{fill:#fff;font:700 11px system-ui,Segoe UI,Arial,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.hot-lab{fill:var(--tx);font:600 11px system-ui,Segoe UI,Arial,sans-serif;pointer-events:none}
+.diag-leg{font-size:12px;color:var(--mu);margin:6px 0 0}
+#diag-pop{margin-top:10px;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:var(--card);box-shadow:var(--shadow-sm)}
+#diag-pop h3{margin:0 0 6px;color:var(--cu);font-size:14px}
+.diag-item{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--bd);cursor:pointer}
+.diag-item:first-of-type{border-top:0}
+.diag-item img{width:56px;height:56px;object-fit:contain;object-position:center;padding:4px;box-sizing:border-box;border-radius:6px;background:#f7f7f7;border:1px solid var(--bd)}
+.diag-item b{font-size:13px}
+#diag-btn.on{background:linear-gradient(180deg,#2B7BEA,#0A5BD3);color:#fff;border-color:transparent}
+
+.adv-checks{display:flex;flex-wrap:wrap;gap:10px 16px;margin:8px 0}
+.adv-checks label{font-size:13px;font-weight:600;color:var(--tx);text-transform:none;letter-spacing:0;flex-direction:row;align-items:center;gap:6px;display:flex}
+.adv-actions{justify-content:space-between;margin-top:8px}
+#adv-count{margin:0;font-weight:700;color:var(--cu);min-height:auto}
+.myph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}
+.myph-card{border:1px solid var(--bd);border-radius:12px;padding:8px;background:var(--card);cursor:pointer;text-align:left;color:inherit}
+.myph-card img{width:100%;height:110px;object-fit:cover;border-radius:8px;background:var(--hl);display:block}
+.myph-card b{display:block;margin-top:6px;font-size:13px}
+.myph-card .myph-desc{font-size:11px;color:var(--mu);margin:2px 0 6px}
+.myph-card .myph-del{font-size:11px}
+#myph-btn[hidden],#myphotos-sec[hidden]{display:none !important}
+
+@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+/* efp-v16-css */
+body.efp-land{
+  background:#fff;
+  background-image:none;
+  color:#111;
+}
+body.efp-land > header,
+body.efp-land .wrap,
+body.efp-land > footer{display:none}
+html.efp-skip-land body.efp-land > header{display:flex}
+html.efp-skip-land body.efp-land .wrap{display:grid}
+html.efp-skip-land body.efp-land > footer{display:block}
+html.efp-skip-land #efp-land{display:none}
+#efp-land{
+  position:relative;
+  flex:1;
+  min-height:0;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  background:#fff;
+  color:#111;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));
+}
+  .land-hero{
+  position:relative;
+  flex:0 1 auto;
+  width:100%;
+  margin:0;
+  padding:0 8px;
+  background:#fff;
+  pointer-events:none;
+  z-index:0;
+  min-height:0;
+}
+.land-hero img{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:100%;
+  object-fit:contain;
+  object-position:center;
+  background:#fff;
+}
+.land-actions{
+  position:relative;
+  z-index:2;
+  padding:8px 20px 16px;
+}
+.land-top{
+  position:relative; z-index:3;
+  display:flex; align-items:center; gap:12px;
+  margin:calc(12px + env(safe-area-inset-top,0px)) 16px 0;
+}
+.land-logo{
+  position:static;
+  width:40px;height:40px;border-radius:50%;object-fit:contain;
+  box-shadow:0 2px 8px rgba(0,0,0,.08);
+  flex-shrink:0;
+}
+.hist-chip{
+  position:relative;
+  z-index:3;
+  margin:0;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:#fff !important;
+  color:#111 !important;
+  border:1px solid #cfcfcf !important;
+  border-radius:999px;
+  padding:8px 14px 8px 12px;
+  font:700 14px/1.2 system-ui,Segoe UI,Arial,sans-serif;
+  box-shadow:none !important;
+  letter-spacing:0;
+}
+.hist-chip:active{transform:none}
+.hist-chip svg{width:16px;height:16px;stroke:#111;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.land-copy{
+  position:relative;
+  z-index:2;
+  padding:14px 20px 4px;
+  max-width:none;
+  flex:0 0 auto;
+}
+.land-h{
+  margin:0 0 8px;
+  font-family:"Arial Narrow","Franklin Gothic Condensed","Roboto Condensed","Helvetica Neue Condensed","Helvetica Neue",Impact,system-ui,sans-serif;
+  font-weight:800;
+  font-stretch:condensed;
+  font-size:clamp(42px, 13vw, 64px);
+  line-height:.86;
+  letter-spacing:-.035em;
+  text-transform:uppercase;
+  color:#161616;
+}
+.land-sub{
+  margin:0;
+  max-width:20rem;
+  font:500 15px/1.35 system-ui,Segoe UI,Arial,sans-serif;
+  color:#2a2a2a;
+}
+.land-cta,.land-scan{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  border-radius:999px !important;
+  padding:13px 22px !important;
+  font:700 16px/1.2 system-ui,Segoe UI,Arial,sans-serif !important;
+  box-shadow:none !important;
+  min-height:48px;
+}
+.land-cta{
+  background:#111 !important;
+  color:#fff !important;
+  border:0 !important;
+  margin:0 0 12px;
+}
+.land-scan{
+  display:flex;
+  width:max-content;
+  background:#fff !important;
+  color:#111 !important;
+  border:2px solid #111 !important;
+}
+.land-cta svg,.land-scan svg{width:20px;height:20px;flex-shrink:0}
+.land-cta svg{stroke:#fff;fill:#fff;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.land-scan svg{stroke:#111;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#efp-dock{
+  position:fixed;
+  left:0; right:0; bottom:0;
+  z-index:15;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));
+  background:transparent;
+  pointer-events:none;
+}
+#efp-dock > *{pointer-events:auto}
+.dock-search{
+  flex:1;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:#fff;
+  border-radius:999px;
+  padding:0 16px;
+  min-height:52px;
+  box-shadow:0 8px 28px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06);
+}
+.dock-search svg{width:20px;height:20px;stroke:#6b6b6b;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.dock-search input{
+  border:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  padding:12px 0 !important;
+  font:400 16px/1.3 system-ui,Segoe UI,Arial,sans-serif;
+  color:#111;
+}
+.dock-search input:focus{outline:0;box-shadow:none !important;border:0 !important}
+.dock-search input::placeholder{color:#8a8a8a}
+.dock-menu{
+  width:52px;height:52px;padding:0 !important;
+  flex-shrink:0;
+  border-radius:50% !important;
+  background:#fff !important;
+  color:#111 !important;
+  border:0 !important;
+  box-shadow:0 8px 28px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06) !important;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.dock-menu:active{transform:none}
+.dock-menu svg{width:22px;height:22px;stroke:#111;fill:none;stroke-width:1.9;stroke-linecap:round}
+body.efp-app{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+body.efp-app #efp-land{display:none}
+@media(max-width:800px){
+  body.efp-app .side{display:none}
+  body.efp-app.show-side .side{display:flex}
+  body.efp-app #q{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+}
+.efp-back{display:none}
+body.efp-app .efp-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:36px;height:36px;margin-right:4px;flex-shrink:0;
+  background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.35)!important;
+  color:#fff!important;border-radius:50%!important;box-shadow:none!important;padding:0!important
+}
+.efp-back svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.efp-shade{
+  position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:30;
+}
+.efp-sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:31;
+  max-height:min(90vh, 760px);
+  overflow:auto;
+  background:#fff;color:#111;
+  border-radius:20px 20px 0 0;
+  padding:8px 16px calc(88px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 -12px 40px rgba(0,0,0,.18);
+}
+.efp-sheet[hidden],.efp-shade[hidden]{display:none !important}
+.sheet-grab{width:40px;height:4px;border-radius:4px;background:#ddd;margin:8px auto 10px}
+.sheet-hd{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.sheet-hd h2{margin:0;flex:1;font-size:18px;color:#111;font-weight:800}
+.sheet-x,.sheet-back{
+  background:#f3f3f3 !important;color:#111 !important;border:0 !important;
+  box-shadow:none !important;border-radius:999px !important;
+  min-width:40px;height:36px;padding:0 12px !important;font-weight:700 !important
+}
+.sheet-lead{margin:0 0 12px;color:#555;font-size:13px}
+.sheet-list{display:flex;flex-direction:column;gap:4px}
+.sheet-item{
+  display:flex;align-items:center;gap:12px;
+  width:100%;text-align:left;
+  background:#fff !important;color:#111 !important;
+  border:0 !important;border-bottom:1px solid #eee !important;
+  border-radius:0 !important;box-shadow:none !important;
+  padding:14px 4px !important;font:600 16px/1.3 system-ui,Segoe UI,Arial,sans-serif !important
+}
+.sheet-item svg{width:22px;height:22px;stroke:#111;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.sheet-item small{display:block;font-weight:500;color:#666;font-size:12px}
+.sheet-brand{display:flex;align-items:center;gap:10px;padding:6px 0 12px;border-bottom:1px solid #eee;margin-bottom:8px}
+.sheet-brand img{width:44px;height:44px;border-radius:50%;object-fit:contain}
+.sheet-brand b{display:block;font-size:16px}
+.sheet-brand span{font-size:12px;color:#666}
+.oil-path{margin:0 0 10px;font-size:13px;color:#333;font-weight:600}
+.oil-q{margin:0 0 10px}
+.oil-list{display:flex;flex-direction:column}
+.oil-opt{
+  display:flex;justify-content:space-between;gap:8px;align-items:center;
+  width:100%;text-align:left;
+  background:#fff !important;color:#111 !important;
+  border:0 !important;border-bottom:1px solid #f0f0f0 !important;
+  border-radius:0 !important;box-shadow:none !important;
+  padding:13px 4px !important;font:600 15px/1.3 system-ui,Segoe UI,Arial,sans-serif !important
+}
+.oil-opt small{color:#777;font-weight:500}
+.oil-card{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:12px 0;border-bottom:1px solid #eee;cursor:pointer;color:inherit;text-decoration:none
+}
+.oil-card img{width:64px;height:64px;object-fit:contain;object-position:center;padding:5px;box-sizing:border-box;border-radius:8px;background:#f7f7f7;border:1px solid var(--bd,#e4e4e4);flex-shrink:0}
+.oil-card b{font-size:14px}
+.oil-card .oil-desc{font-size:12px;color:#333;margin:2px 0}
+.oil-card .price{margin-top:4px}
+.oil-group{margin:14px 0 6px;font-size:12px;font-weight:800;color:#555;text-transform:uppercase;letter-spacing:.03em}
+#hist-list .sheet-item .hist-meta{font-size:11px;color:#888;font-weight:500}
+.menu-note{margin:14px 0 0;font-size:11px;color:#888}
+@media(min-width:800px){
+  #efp-land{
+    display:grid;
+    grid-template-columns:minmax(22rem,1fr) minmax(22rem,1.15fr);
+    grid-template-rows:auto 1fr auto;
+    align-items:start;
+    max-width:1100px;
+    margin:0 auto;
+    width:100%;
+  }
+  .land-top{grid-column:1/-1}
+  .land-copy{grid-column:1;padding-top:36px;max-width:26rem}
+  .land-h{font-size:72px}
+  .land-hero{
+    grid-column:2;
+    grid-row:2/4;
+    align-self:center;
+    padding:16px 24px 16px 8px;
+  }
+  .land-actions{grid-column:1;padding-bottom:24px}
+  #efp-dock{max-width:720px;left:50%;right:auto;transform:translateX(-50%);width:100%;padding-left:24px;padding-right:24px}
+}
+
+/* efp-v17-css */
+.land-brand{
+  display:flex;align-items:center;gap:12px;
+  margin:14px 0 0;
+  width:max-content;max-width:100%;
+  background:#fff !important;color:#111 !important;
+  border:1px solid #d0d0d0 !important;
+  border-radius:16px !important;
+  padding:8px 16px 8px 8px !important;
+  box-shadow:0 2px 10px rgba(0,0,0,.06) !important;
+  text-align:left;font:inherit;cursor:pointer;
+}
+.land-brand img{width:56px;height:56px;object-fit:contain;object-position:center;padding:4px;box-sizing:border-box;background:#f7f7f7;border-radius:10px;flex-shrink:0}
+.land-brand b{display:block;font:800 14px/1.2 system-ui,Segoe UI,Arial,sans-serif}
+.land-brand small{display:block;color:#555;font:500 12px/1.3 system-ui,Segoe UI,Arial,sans-serif;margin-top:2px}
+.aisin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 16px}
+@media(min-width:720px){ .aisin-grid{grid-template-columns:1fr 1fr 1fr} }
+.aisin-card{
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  background:var(--card,#fff) !important;color:inherit !important;
+  border:1px solid var(--bd,#e4e4e4) !important;
+  border-radius:12px !important;
+  padding:0 0 10px !important;
+  box-shadow:none !important;
+  text-align:left;overflow:hidden;font:inherit;cursor:pointer;
+}
+.aisin-card img{width:100%;aspect-ratio:1;height:auto;object-fit:contain;object-position:center;padding:8px;box-sizing:border-box;background:#f7f7f7;display:block}
+.aisin-card b{font-size:13px;padding:0 8px;line-height:1.25}
+.aisin-card > span{font-size:11px;color:#555;padding:0 8px;line-height:1.3}
+.aisin-n{font-size:11px;font-weight:700;padding:0 8px;color:#333}
+.aisin-n.ask{color:#8a6a00}
+.oem-card{
+  display:block;text-decoration:none;color:inherit;
+  border:1px solid var(--bd,#e4e4e4);border-radius:12px;
+  padding:14px 16px;background:var(--card,#fff);margin:8px 0 0;
+}
+.oem-card b{display:block;font-size:15px;margin:0 0 6px}
+.oem-card span{display:block;font-size:13px;color:#555;line-height:1.35}
+#aisin-empty{font-weight:700;color:#333;margin:12px 0}
+#aisin-back{
+  background:#f3f3f3 !important;color:#111 !important;border:0 !important;
+  box-shadow:none !important;border-radius:999px !important;
+  min-height:36px;padding:0 14px !important;font-weight:700 !important;margin:0 0 10px
+}
+#aisin-credit,.aisin-credit{margin:8px 0 0;font-size:11px;color:#888}
+
+.aisin-card{min-width:0;width:100%}
+/* aisin img sizing is in the rule above */
+body.efp-app .wrap,body.efp-app .main{overflow:auto;-webkit-overflow-scrolling:touch}
+body.efp-app footer{background:var(--bg);position:relative;z-index:2}
+/* /efp-v17-css */
+/* efp-v19-cart-css */
+.cart-icon-btn{
+  margin-left:auto;width:40px;height:40px;padding:0!important;border-radius:50%!important;
+  display:inline-flex;align-items:center;justify-content:center;position:relative;
+  background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.35)!important;
+  color:#fff!important;box-shadow:none!important;flex-shrink:0
+}
+.cart-icon-btn:hover{background:rgba(255,255,255,.24)!important}
+.cart-icon-btn svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle{margin-left:8px}
+.cart-badge{
+  position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;
+  border-radius:999px;background:#fff;color:#0A5BD3;font-size:10px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;line-height:1
+}
+.menu-cart-badge{position:static;margin-left:8px;background:#0A5BD3;color:#fff;min-width:18px;height:18px}
+.dock-cart{
+  width:52px;height:52px;padding:0!important;flex-shrink:0;border-radius:50%!important;
+  background:#fff!important;color:#111!important;border:0!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06)!important;
+  display:inline-flex;align-items:center;justify-content:center;position:relative
+}
+.dock-cart:active{transform:none}
+.dock-cart svg{width:22px;height:22px;stroke:#111;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dock-cart .cart-badge{background:#0A5BD3;color:#fff}
+.cart-add{
+  margin-top:8px;padding:6px 10px!important;font-size:12px;border-radius:8px!important;
+  background:linear-gradient(180deg,#2B7BEA 0%,#0A5BD3 55%,#083F94 100%)!important;color:#fff!important
+}
+.cart-add.in{background:var(--card)!important;color:var(--tx)!important;border:1px solid var(--bd)!important;box-shadow:none!important}
+.td-item .cart-add,.feat-card .cart-add,.oil-card .cart-add,.diag-item .cart-add{margin-top:6px}
+#det .cart-add{margin-top:10px;padding:8px 14px!important;font-size:14px}
+.cart-line{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd)}
+.cart-line img,.cart-ph{width:64px;height:64px;object-fit:contain;object-position:center;padding:5px;box-sizing:border-box;border-radius:8px;background:#f7f7f7;border:1px solid var(--bd);flex-shrink:0}
+.cart-info{flex:1;min-width:0}
+.cart-info b{font-size:14px}
+.cart-name{font-size:12px;color:var(--tx);margin:2px 0}
+.cart-meta{font-size:12px;color:var(--mu)}
+.cart-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cart-step{display:inline-flex;align-items:center;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:var(--card)}
+.cart-step button{width:32px;height:32px;padding:0!important;border-radius:0!important;background:#fff!important;color:#111!important;box-shadow:none!important;border:0!important}
+.cart-step input{width:40px;height:32px;border:0!important;text-align:center;font-weight:700;background:transparent!important;padding:0!important}
+.cart-unit,.cart-ltot{font-size:12px;margin-left:auto}
+.cart-ltot{font-weight:800}
+.cart-line.rq .cart-unit,.cart-line.rq .cart-ltot{color:#c25400}
+.cart-remove{margin-top:8px;padding:4px 10px!important;font-size:12px}
+.cart-sum{margin:14px 0;border:1px solid var(--bd);border-radius:12px;overflow:hidden;background:var(--card)}
+.cart-sum > div{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid var(--bd)}
+.cart-sum > div:last-child{border-bottom:0}
+.cart-sum .grand{background:var(--hl, #f6f7f9);font-size:15px}
+.cart-note{color:#c25400;font-size:13px;margin:10px 0}
+.cart-fields{display:grid;gap:8px;margin:12px 0}
+.cart-fields label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--mu)}
+.cart-fields input,.cart-fields textarea{font-weight:400;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font:14px system-ui,Segoe UI,Arial,sans-serif;background:var(--card)}
+.cart-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 24px}
+.badge.brand{background:#1f2a44;color:#fff}
+
+body.efp-cart .top,body.efp-cart .tbl,body.efp-cart #cat-status,body.efp-cart>footer{display:none}
+body.efp-cart #home-front{display:block!important}
+body.efp-cart #cart-sec{padding-bottom:8px}
+body.efp-finder .top,body.efp-finder .tbl,body.efp-finder #cat-status,body.efp-finder>footer{display:none}
+body.efp-finder #home-front{display:block!important}
+body.efp-finder #finder-sec{border-bottom:0;padding-bottom:24px}
+body.efp-vin .top,body.efp-vin .tbl,body.efp-vin #cat-status,body.efp-vin>footer{display:none}
+body.efp-vin #home-front{display:block!important}
+body.efp-vin #vin-sec{border-bottom:0;padding-bottom:28px}
+
+/* /efp-v19-cart-css */
+
+
+</style>
+<style id="efp-polish">
+/* efp-v31 polish — spacing scale, one type stack, blue palette from the logo, soft cards, tap states */
+:root{
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+  --r-sm:10px;--r-md:14px;--r-lg:20px;
+  --blue:#0A5BD3;--blue-2:#2B7BEA;--blue-d:#083F94;--cyan:#14B8D4;--ink:#0F1A2B;
+  --shadow:0 1px 2px rgba(15,26,43,.05),0 10px 28px -8px rgba(15,26,43,.12);
+  --shadow-sm:0 1px 2px rgba(15,26,43,.05),0 4px 12px -4px rgba(15,26,43,.09);
+  --btn-sh:0 1px 2px rgba(8,63,148,.35),0 6px 14px -5px rgba(10,91,211,.45);
+  --ring:0 0 0 3px rgba(10,91,211,.24);
+  --ease:cubic-bezier(.22,.7,.2,1);
+}
+html.dark,html.dark body,body.dark{
+  --blue:#4F9BFF;--blue-2:#5AA2FF;--blue-d:#2B6FD0;--ink:#EEF3FB;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 30px -8px rgba(0,0,0,.55);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.35),0 4px 14px -4px rgba(0,0,0,.45);
+  --ring:0 0 0 3px rgba(90,162,255,.32);
+}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scroll-behavior:smooth}
+body{font-family:var(--font);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  background:radial-gradient(900px 380px at 0% -8%,rgba(10,91,211,.07),transparent 55%),radial-gradient(700px 320px at 100% 0,rgba(20,184,212,.06),transparent 50%),var(--bg)}
+body.efp-land{background:#fff}
+html.dark body.efp-land{background:var(--bg)}
+button,input,select,textarea{font-family:inherit}
+h1,h2,h3,h4{letter-spacing:-.012em}
+a{color:var(--blue)}
+::selection{background:rgba(10,91,211,.18)}
+
+/* header */
+header{padding:10px 14px;gap:10px;min-height:58px;
+  background:linear-gradient(120deg,var(--hdr1) 0%,#0A4BB0 58%,#1274E6 130%);
+  box-shadow:0 1px 0 rgba(255,255,255,.10) inset,0 10px 26px -10px rgba(11,42,91,.6)}
+header:after{height:1px;background:rgba(255,255,255,.16)}
+header>div{min-width:0}
+header .logo{width:36px;height:36px;background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 4px 10px rgba(0,0,0,.25)}
+header h1{font-size:16px;font-weight:800;line-height:1.1;letter-spacing:-.015em;text-shadow:none;text-wrap:balance}
+header .sub{display:none}
+@media(min-width:800px){header{padding:12px 24px}header h1{font-size:19px}header .sub{display:block;font-size:12px;opacity:.82;margin-top:2px}}
+.theme-toggle:not(#ownerBtn),.cart-icon-btn,body.efp-app .efp-back{width:36px!important;height:36px!important;flex-shrink:0;transition:background .2s var(--ease),transform .14s var(--ease)}
+.theme-toggle:active,.cart-icon-btn:active,body.efp-app .efp-back:active{transform:scale(.92)}
+.theme-toggle svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+#ownerBtn{width:auto!important;height:36px!important;min-height:0;padding:0 12px!important;border-radius:999px!important;font-size:12px!important;font-weight:700;letter-spacing:.01em}
+.hdr-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+@media(max-width:560px){header .cart-icon-btn{display:none!important}}
+.cart-badge[hidden],.menu-cart-badge[hidden]{display:none!important}
+
+/* buttons */
+button{font-weight:650;letter-spacing:-.005em;border-radius:var(--r-sm);min-height:38px;
+  background:linear-gradient(180deg,var(--blue-2),var(--blue));box-shadow:var(--btn-sh);
+  transition:transform .14s var(--ease),box-shadow .2s var(--ease),filter .2s,background-color .2s,border-color .2s}
+@media(hover:hover){button:hover{filter:brightness(1.06)}}
+button:active{transform:scale(.97);filter:brightness(.97)}
+button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:0;box-shadow:var(--ring)}
+button.ghost{background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:var(--shadow-sm)}
+button[disabled]{opacity:.5;filter:grayscale(.3);cursor:not-allowed}
+.cart-add{min-height:34px}
+.cart-add.in{color:var(--blue)!important;border-color:rgba(10,91,211,.35)!important;background:var(--hl)!important}
+.cart-step button,.cart-remove,.sheet-x,.sheet-back,#aisin-back{min-height:0}
+.cart-remove{background:var(--card)!important;color:var(--mu)!important;border:1px solid var(--bd)!important;box-shadow:none!important}
+
+/* inputs */
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);
+  background:var(--card);color:var(--tx);box-shadow:inset 0 1px 2px rgba(15,26,43,.04);
+  transition:border-color .15s,box-shadow .2s var(--ease)}
+input::placeholder,textarea::placeholder{color:#8795aa}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--blue);box-shadow:var(--ring)}
+input[type=checkbox],input[type=radio]{accent-color:var(--blue);width:18px;height:18px}
+.home-grid-var label,.cart-fields label{letter-spacing:.04em}
+
+/* chips */
+.chip{min-height:34px;display:inline-flex;align-items:center;padding:6px 14px;border-radius:999px;border:1px solid var(--bd);
+  background:var(--card);color:var(--tx);font-weight:600;font-size:13px;box-shadow:none;
+  transition:background .18s var(--ease),color .18s,border-color .18s,transform .14s var(--ease),box-shadow .2s}
+@media(hover:hover){.chip:hover{border-color:rgba(10,91,211,.45);color:var(--blue);filter:none}}
+.chip.on,#diag-btn.on{background:linear-gradient(180deg,var(--blue-2),var(--blue));color:#fff;border-color:transparent;box-shadow:var(--btn-sh)}
+.chips,.filters,.diag-tabs{gap:8px}
+
+/* layout rhythm + cards */
+.wrap{gap:var(--s4);padding:var(--s4)}
+.side,.main{border-radius:var(--r-lg);border-color:var(--bd);box-shadow:var(--shadow)}
+#home-front{padding:var(--s4) var(--s4) 0}
+.home-sec{margin:0 0 var(--s5);padding:0 0 var(--s5);border-bottom:1px solid var(--bd)}
+.home-sec h2{font-size:18px;font-weight:800;color:var(--tx);margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.home-sec h2:before{content:"";width:4px;height:18px;border-radius:3px;background:linear-gradient(180deg,var(--blue-2),var(--cyan));flex-shrink:0}
+.home-lead{font-size:13px;line-height:1.5;margin:0 0 var(--s3)}
+.home-row{gap:var(--s2)}
+.feat-grid{gap:var(--s3)}
+.feat-card,.myph-card,.oem-card,.aisin-card{border-radius:var(--r-md)!important;border:1px solid var(--bd)!important;background:var(--card)!important;
+  box-shadow:var(--shadow-sm)!important;transition:transform .2s var(--ease),box-shadow .25s var(--ease),border-color .2s}
+@media(hover:hover){.feat-card:hover,.myph-card:hover,.oem-card:hover,.aisin-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)!important;border-color:rgba(10,91,211,.35)!important}}
+.feat-card:active,.myph-card:active,.oem-card:active,.aisin-card:active{transform:scale(.985)}
+.feat-card img,.feat-ph,.diag-item img,.cart-line img,.cart-ph,.oil-card img,.land-brand img,.aisin-card img{background:#f4f7fb;border-color:var(--bd)}
+.feat-body b,.pf-card b{letter-spacing:-.005em}
+.feat-desc{line-height:1.35}
+.price b{color:var(--blue)}
+.price .cur{color:var(--blue)}
+.badge{border-radius:999px!important;padding:2px 8px!important;letter-spacing:.03em}
+.tag{border-radius:999px;padding:1px 8px}
+table{font-size:13px}
+th{padding:10px 8px;letter-spacing:.03em;text-transform:uppercase;font-size:11px;font-weight:700}
+td{padding:9px 8px}
+tr:hover td{background:var(--hl)}
+.v{border-radius:var(--r-sm);transition:background .15s}
+.v.on{background:linear-gradient(135deg,#0B2A5B,#0A5BD3);box-shadow:0 4px 12px -2px rgba(10,91,211,.45)}
+#det{border-left:0;border-radius:20px 0 0 20px;box-shadow:-18px 0 50px -14px rgba(11,42,91,.35)}
+footer{padding:var(--s3) var(--s4)}
+
+/* landing */
+.land-top{margin:calc(14px + env(safe-area-inset-top,0px)) var(--s4) 0}
+.hist-chip{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--bd)!important;box-shadow:var(--shadow-sm)!important;transition:transform .14s var(--ease),border-color .2s}
+.hist-chip:active{transform:scale(.97)}
+.hist-chip svg{stroke:var(--blue)}
+.land-copy{padding:var(--s4) var(--s5) 0}
+.land-h{font-family:var(--font);font-stretch:normal;font-weight:850;font-size:clamp(40px,12.4vw,60px);line-height:.94;letter-spacing:-.045em;color:var(--blue);text-transform:uppercase}
+.land-h::first-line{color:var(--ink)}
+@media(min-width:800px){.land-h{font-size:72px}}
+.land-sub{font-size:15px;line-height:1.45;color:#3b4a60;max-width:22rem;font-weight:450}
+.land-actions{padding:var(--s2) var(--s5) var(--s5);display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center}
+.land-cta,.land-scan{margin:0!important;min-height:48px;padding:12px 22px!important;transition:transform .14s var(--ease),box-shadow .2s var(--ease),filter .2s}
+.land-cta{background:linear-gradient(180deg,var(--blue-2),var(--blue))!important;color:#fff!important;box-shadow:var(--btn-sh)!important}
+.land-scan{background:var(--card)!important;color:var(--blue)!important;border:1.5px solid rgba(10,91,211,.55)!important;box-shadow:none!important}
+.land-scan svg{stroke:var(--blue)}
+.land-cta:active,.land-scan:active{transform:scale(.97)}
+.land-brand{width:100%!important;max-width:none!important;margin:0!important;border:1px solid var(--bd)!important;border-radius:var(--r-md)!important;box-shadow:var(--shadow-sm)!important;
+  background:var(--card)!important;color:var(--tx)!important;transition:transform .2s var(--ease),box-shadow .25s var(--ease),border-color .2s}
+.land-brand:active{transform:scale(.985)}
+@media(hover:hover){.land-brand:hover{transform:translateY(-2px);box-shadow:var(--shadow)!important;border-color:rgba(10,91,211,.35)!important}}
+.land-brand b{font-size:15px;letter-spacing:-.01em}
+.land-brand small{font-size:12.5px;color:var(--mu)}
+.land-brand:after{content:"";margin-left:auto;width:8px;height:8px;border-top:2px solid var(--blue);border-right:2px solid var(--blue);transform:rotate(45deg);flex-shrink:0;opacity:.8}
+@media(min-width:800px){.land-actions{padding-left:0}.land-brand{max-width:26rem!important}}
+
+/* brand emblem on the landing (front look) — artwork unchanged */
+.land-emblem{
+  position:relative;
+  z-index:2;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:10px 0 0;
+  margin:0;
+  flex:0 0 auto;
+}
+.land-emblem picture,
+.land-emblem img{
+  display:block;
+  width:58vw;
+  max-width:280px;
+  height:auto;
+  object-fit:contain;
+}
+.land-emblem img{
+  border-radius:50%;
+  background:#0a0c0c;
+  box-shadow:0 1px 2px rgba(15,26,43,.08), 0 14px 36px -10px rgba(15,26,43,.45), 0 0 0 1px rgba(15,26,43,.14);
+}
+/* keep the parts-box hero visible; scroll the landing if needed */
+#efp-land .land-hero{
+  flex:1 0 180px;
+  min-height:180px;
+}
+#efp-land .land-hero img{max-height:none}
+@media(min-width:800px){
+  #efp-land{
+    grid-template-rows:auto auto 1fr auto;
+  }
+  .land-top{grid-row:1}
+  .land-emblem{grid-column:1/-1;grid-row:2;padding:16px 0 0}
+  .land-emblem picture,
+  .land-emblem img{width:240px;max-width:280px}
+  .land-copy{grid-row:3}
+  .land-hero{grid-column:2;grid-row:3/5;flex:none;min-height:0}
+  .land-actions{grid-row:4}
+}
+
+/* bottom dock */
+#efp-dock{padding:var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom,0px));gap:var(--s2);
+  background:linear-gradient(to top,rgba(244,247,252,.97) 52%,rgba(244,247,252,0))}
+body.efp-land #efp-dock{background:linear-gradient(to top,rgba(255,255,255,.97) 52%,rgba(255,255,255,0))}
+html.dark #efp-dock,html.dark body.efp-land #efp-dock{background:linear-gradient(to top,rgba(11,18,32,.96) 52%,rgba(11,18,32,0))}
+.dock-search,.dock-menu,.dock-cart{border:1px solid rgba(15,26,43,.07)!important;box-shadow:0 8px 24px -8px rgba(15,26,43,.28),0 1px 2px rgba(15,26,43,.06)!important;
+  transition:transform .14s var(--ease),box-shadow .2s var(--ease)}
+.dock-search{background:var(--card);border-radius:999px;min-height:52px}
+.dock-search svg{stroke:var(--mu)}
+.dock-search:focus-within{box-shadow:var(--ring),0 8px 24px -8px rgba(10,91,211,.35)!important;border-color:rgba(10,91,211,.5)!important}
+.dock-search input{color:var(--tx);font-size:16px}
+.dock-menu,.dock-cart{background:var(--card)!important;color:var(--ink)!important}
+.dock-menu svg,.dock-cart svg{stroke:var(--ink)}
+.dock-menu:active,.dock-cart:active{transform:scale(.92)}
+.dock-cart .cart-badge,.menu-cart-badge{background:var(--blue);color:#fff;border:2px solid var(--card);top:-3px;right:-3px;min-width:20px;height:20px;font-size:11px}
+html.dark .dock-search,html.dark .dock-menu,html.dark .dock-cart{background:var(--card)!important;color:var(--tx)!important;border-color:rgba(255,255,255,.08)!important}
+html.dark .dock-search svg,html.dark .dock-menu svg,html.dark .dock-cart svg{stroke:var(--tx)}
+html.dark .dock-search input{color:var(--tx)}
+
+/* sheets */
+.efp-shade{background:rgba(11,26,51,.46);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:efp-fade .22s var(--ease)}
+.efp-sheet{border-radius:24px 24px 0 0;background:var(--card);color:var(--tx);box-shadow:0 -18px 50px -14px rgba(11,42,91,.4);animation:efp-up .34s var(--ease);padding-left:var(--s5);padding-right:var(--s5)}
+.sheet-grab{width:44px;height:5px;background:var(--bd);margin:6px auto 12px}
+.sheet-hd h2,.sheet-brand b{color:var(--tx);letter-spacing:-.02em}
+.sheet-x,.sheet-back,#aisin-back{background:var(--hl)!important;color:var(--blue)!important;min-height:36px;transition:transform .14s var(--ease)}
+.sheet-x:active,.sheet-back:active{transform:scale(.95)}
+.sheet-lead,.sheet-brand span,.menu-note{color:var(--mu)}
+.sheet-item{background:transparent!important;color:var(--tx)!important;border-bottom:1px solid var(--bd)!important;transition:background .15s,padding .2s var(--ease)}
+.sheet-item:active{background:var(--hl)!important}
+@media(hover:hover){.sheet-item:hover{background:var(--hl)!important}}
+.sheet-item svg{stroke:var(--blue)}
+.sheet-item small,#hist-list .sheet-item .hist-meta,.oil-opt small{color:var(--mu)}
+.oil-opt{background:transparent!important;color:var(--tx)!important;border-bottom:1px solid var(--bd)!important;transition:background .15s}
+.oil-opt:active{background:var(--hl)!important}
+.oil-card{border-bottom:1px solid var(--bd)}
+html.dark .efp-sheet{background:var(--card);color:var(--tx)}
+@keyframes efp-up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes efp-fade{from{opacity:0}to{opacity:1}}
+@keyframes efp-rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@keyframes efp-shimmer{0%{background-position:-240px 0}100%{background-position:240px 0}}
+@keyframes efp-spin{to{transform:rotate(360deg)}}
+
+/* result rhythm */
+.pf-card,.vin-card,.vin-sum,.vin-group{border-radius:var(--r-md)}
+.pf-card{box-shadow:var(--shadow-sm);transition:box-shadow .25s var(--ease),transform .2s var(--ease)}
+#finder-sec .pf-card,#vin-sec .vin-card,#cart-sec .cart-line{animation:efp-rise .35s var(--ease) both}
+
+/* cart */
+.cart-line{padding:var(--s3) 0}
+.cart-sum{border-radius:var(--r-md);box-shadow:var(--shadow-sm)}
+.cart-sum .grand{background:var(--hl);font-weight:800}
+.cart-note{color:#a24a00;background:rgba(194,84,0,.07);border-radius:var(--r-sm);padding:10px 12px}
+.cart-fields input,.cart-fields textarea{border-radius:12px;padding:10px 12px}
+.cart-step{border-radius:12px}
+.cart-actions{gap:var(--s2)}
+
+/* diagram view polish */
+.diag-canvas{border-radius:var(--r-md);border-color:var(--bd);box-shadow:var(--shadow-sm)}
+.diag-tools button{border-radius:10px;box-shadow:var(--shadow-sm)}
+.diag-style button{transition:background .18s var(--ease),color .18s,transform .14s var(--ease)}
+.diag-style button.on{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:none}
+html.dark .diag-style button.on{background:var(--blue);border-color:var(--blue)}
+.diag-list{border-radius:var(--r-md);box-shadow:var(--shadow-sm)}
+.diag-list button{border-radius:0;box-shadow:none;background:transparent;min-height:40px;color:var(--tx);transition:background .15s}
+.diag-list button:active{background:var(--hl);transform:none}
+#vin-diag-sheet,#diag-sheet{border-radius:20px 20px 0 0!important;box-shadow:0 -18px 50px -14px rgba(11,42,91,.4)!important;animation:efp-up .3s var(--ease)}
+#vin-diag-sheet .diag-sheet-bar,#diag-sheet .diag-sheet-bar{background:var(--ink)}
+.vin-diag-h{letter-spacing:-.015em}
+.alt-item{transition:background .15s}
+
+/* status, loading, empty */
+#cat-status,#pf-status,.home-msg,#scan-msg{transition:opacity .2s}
+.efp-loading{display:flex;align-items:center;gap:10px;color:var(--mu)}
+.efp-loading:before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid rgba(10,91,211,.18);border-top-color:var(--blue);animation:efp-spin .8s linear infinite;flex-shrink:0}
+.efp-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:28px 16px!important;color:var(--mu);
+  border:1px dashed var(--bd);border-radius:var(--r-md);background:linear-gradient(180deg,var(--card),transparent)}
+.efp-empty:before{content:"";width:44px;height:44px;border-radius:50%;background:var(--hl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230A5BD3' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l5 5'/%3E%3C/svg%3E") center/22px no-repeat}
+.efp-skel{height:84px;border-radius:var(--r-md);margin:var(--s2) 0;background:linear-gradient(90deg,var(--hl) 0,rgba(255,255,255,.7) 40%,var(--hl) 80%) 0 0/480px 100%;animation:efp-shimmer 1.2s linear infinite}
+#toast{border-radius:999px!important;padding:10px 18px!important;box-shadow:0 10px 30px -8px rgba(11,42,91,.5)!important;font-weight:600}
+
+/* chips inside VIN results: theme-aware */
+.vin-chip{background:var(--card);color:var(--tx);min-height:32px;padding:5px 12px;transition:background .18s var(--ease),border-color .18s,transform .14s var(--ease)}
+.vin-chip.on{background:linear-gradient(180deg,var(--blue-2),var(--blue));color:#fff;border-color:transparent;box-shadow:var(--btn-sh)}
+.vin-oe{background:var(--hl);color:var(--tx);border-radius:10px;padding:7px 10px;min-height:0;transition:background .15s,border-color .15s,transform .14s var(--ease)}
+.vin-oe:active{transform:scale(.96)}
+@media(hover:hover){.vin-oe:hover{background:var(--card);border-color:var(--blue)}}
+html.dark .vin-chip,html.dark .vin-oe{border-color:rgba(255,255,255,.14)}
+.vin-bar .track{background:var(--hl);height:10px}
+.vin-bar .fill{background:linear-gradient(90deg,var(--blue),var(--blue-2))}
+
+/* subtle motion preferences */
+/* efp-v35 scan */
+.scan-preview{display:none;position:relative;margin:0 0 12px;border-radius:16px;overflow:hidden;background:#0b1220;aspect-ratio:3/4;max-height:42vh;box-shadow:var(--shadow-sm)}
+.scan-preview.on{display:block}
+.scan-preview video{width:100%;height:100%;object-fit:cover;display:block;background:#0b1220}
+.scan-frame{pointer-events:none;position:absolute;inset:16%;border:2px solid rgba(255,255,255,.88);border-radius:12px;box-shadow:0 0 0 999px rgba(11,18,32,.28)}
+.scan-frame:before,.scan-frame:after{content:"";position:absolute;width:22px;height:22px;border-color:#fff;border-style:solid}
+.scan-frame:before{top:-2px;left:-2px;border-width:3px 0 0 3px;border-radius:4px 0 0 0}
+.scan-frame:after{bottom:-2px;right:-2px;border-width:0 3px 3px 0;border-radius:0 0 4px 0}
+.scan-actions{flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.scan-alt{margin:0 0 12px}
+.scan-type-instead{background:none!important;border:0!important;box-shadow:none!important;color:var(--blue)!important;min-height:0;padding:4px 0!important;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+#scan-msg.scan-err{color:#8a1f11;background:rgba(198,40,40,.08);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+#scan-msg.scan-ok{color:#1a7f4e;background:rgba(26,127,78,.08);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+#scan-msg.scan-info{color:var(--mu);margin:0 0 12px}
+
+
+/* efp-v36 carbon search — dark diagonal twill like the SB logo field; generated tile, not cropped from the emblem */
+:root{
+  --carbon-gold:#C4A56A;
+  --carbon-silver:#C5CCD4;
+  --carbon-text:#F4F6F8;
+  --carbon-muted:rgba(244,246,248,.78);
+  --carbon-tile:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAACbklEQVR42u3a0W7bMAwFUEqUbPd1wPb/f7nYFOk9qO261VQVYCuq6PaBSJT6BrAV4wY54dv3H6rKzJ3zNIvM67rmZSEiOY59302ViC7XU86j52ci6p+7CBGJCFGoD0xVVYno/bqZJeZx81U1rdsWmXPOnbOUEmPMOeclExHRaWY1vf7P2/XInNeVzQbNJ6KU80JEvfM86TxNtfMK1KPMdNB8VU10118I8WVL91yBQDR0PhElkUN+fyw/nqoauj/DRCRy1HcaMV9V03671SedMzhn+vIKmGo5Dill0Py6g6SeP2+aWSnldUWfr1vvFZA3x46Y796Dikg9o8wpxFBE9n0/zZjZu9vXt7ndftbGkXIOMY6en7r6gv7nPvKF890eNFXfaeQn9J12fkLfaee7PWiqvtPId3vQVH2nkc/r9qSq5/l8fH2sqlrKy8YLpiYiWkp99XI9xPh67OUcND+h77Tz0x/NcuK+483knenZ+o43013fTR6473jzvh30wH2n7x40cd/x5n076IH7jjc55QV9p5Gf0Hfa+df3oAn7jpd/vYMm7Dte/vUOmq7v+PnXO2i6vuPnuztotr7j5V/voAn7jpfv9qDZ+o6Xn9ZtQ99p52f0Hfgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+CD4IPgg+KDPzneb9Ie/N/01//nvWV8k/xco0rgt1bvMOQAAAABJRU5ErkJggg==");
+  --carbon-weave:
+    repeating-linear-gradient(135deg, rgba(255,255,255,.045) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(45deg, rgba(0,0,0,.32) 0 2px, transparent 2px 8px),
+    var(--carbon-tile);
+}
+.efp-carbon,
+.dock-search,
+.top,
+.search-panel,
+#hist-sheet .sheet-hd{
+  background-color:#0a0c0d !important;
+  background-image:var(--carbon-weave) !important;
+  background-size:auto, auto, 96px 96px !important;
+  background-repeat:repeat !important;
+  color:var(--carbon-text) !important;
+  border:1px solid rgba(197,204,212,.42) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.14),
+    0 0 0 1px rgba(196,165,106,.28),
+    0 8px 24px -8px rgba(0,0,0,.45) !important;
+}
+.dock-search{
+  border-radius:999px !important;
+}
+.search-panel{
+  position:relative;
+  border-radius:16px;
+  padding:14px 14px 16px;
+  margin:0 0 16px;
+  overflow:hidden;
+}
+.search-panel:before,
+.top:before,
+#hist-sheet .sheet-hd:before{
+  content:"";
+  position:absolute;
+  left:12px; right:12px; top:0;
+  height:2px;
+  border-radius:0 0 2px 2px;
+  background:linear-gradient(90deg, transparent, var(--carbon-gold) 18%, #E8D5A3 50%, var(--carbon-gold) 82%, transparent);
+  pointer-events:none;
+  z-index:1;
+}
+.top{
+  position:relative;
+  border-radius:16px;
+  padding:14px 14px 12px;
+  margin:0 0 10px;
+  overflow:hidden;
+}
+#hist-sheet .sheet-hd{
+  position:relative;
+  margin:-8px -20px 12px;
+  padding:14px 16px 12px;
+  border-radius:0;
+  border-left:0 !important;
+  border-right:0 !important;
+  border-top:0 !important;
+  align-items:center;
+}
+#hist-sheet .sheet-hd h2{
+  color:var(--carbon-text) !important;
+}
+#hist-sheet .sheet-hd .sheet-x{
+  background:rgba(255,255,255,.12) !important;
+  color:#fff !important;
+  border:1px solid rgba(197,204,212,.45) !important;
+}
+
+/* text + icons on carbon */
+.dock-search svg,
+#finder-sec .pf-search svg{
+  stroke:var(--carbon-silver) !important;
+  color:var(--carbon-silver) !important;
+}
+.dock-search input,
+.top input,
+.top select,
+.search-panel input,
+#finder-sec .pf-search input,
+#vin_q{
+  background:rgba(0,0,0,.28) !important;
+  color:var(--carbon-text) !important;
+  border:1px solid rgba(197,204,212,.4) !important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.35) !important;
+  caret-color:#fff;
+}
+.dock-search input{
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  color:var(--carbon-text) !important;
+}
+.dock-search input::placeholder,
+.top input::placeholder,
+.top select::placeholder,
+.search-panel input::placeholder,
+#finder-sec .pf-search input::placeholder,
+#vin_q::placeholder{
+  color:var(--carbon-muted) !important;
+  opacity:1 !important;
+}
+.dock-search:focus-within,
+.top input:focus,
+.top select:focus,
+.search-panel input:focus,
+#finder-sec .pf-search:focus-within,
+#vin_q:focus{
+  outline:0;
+  border-color:rgba(10,91,211,.85) !important;
+  box-shadow:0 0 0 3px rgba(10,91,211,.55), inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+.dock-search:focus-within{
+  border-color:rgba(10,91,211,.85) !important;
+}
+.search-panel h2,
+.search-panel .home-lead,
+.search-panel .vin-hint,
+.top #vt,
+.top .bar,
+.top label{
+  color:var(--carbon-text) !important;
+}
+.search-panel .home-lead,
+.search-panel .vin-hint,
+.top .bar{
+  color:var(--carbon-muted) !important;
+}
+.search-panel h2:before{
+  background:linear-gradient(180deg, var(--carbon-gold), #E8D5A3) !important;
+}
+#finder-sec .pf-search{
+  background:rgba(0,0,0,.32) !important;
+  border:1px solid rgba(197,204,212,.4) !important;
+  border-radius:999px !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+#finder-sec .pf-search input{
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  color:var(--carbon-text) !important;
+}
+.search-panel .home-row input,
+#vin_q{
+  border-radius:12px;
+}
+
+/* chips / filters / ghost buttons on carbon — AA contrast */
+.top .chip,
+.search-panel .chip,
+.top .filters select{
+  background:rgba(255,255,255,.08) !important;
+  color:var(--carbon-text) !important;
+  border:1px solid rgba(197,204,212,.45) !important;
+  box-shadow:none !important;
+}
+.top .chip.on,
+.search-panel .chip.on{
+  background:linear-gradient(180deg,var(--blue-2),var(--blue)) !important;
+  color:#fff !important;
+  border-color:transparent !important;
+  box-shadow:var(--btn-sh) !important;
+}
+.top button.ghost,
+.search-panel button.ghost{
+  background:rgba(255,255,255,.1) !important;
+  color:var(--carbon-text) !important;
+  border:1px solid rgba(197,204,212,.5) !important;
+}
+.search-panel #vin_go,
+.top #csv,
+.top #more{
+  /* primary / actions stay blue or chrome; #more is ghost in markup */
+}
+/* keep result cards, tiles, diagrams, product photos on the light page surface */
+#finder-sec .pf-tiles,
+#finder-sec #pf-results,
+#finder-sec .pf-card,
+#finder-sec .feat-grid,
+#vin-sec #vin-results,
+#vin-sec #vin-alt,
+#vin-sec .vin-card,
+#diag-stage,
+.diag-canvas,
+.feat-card{
+  background-image:none;
+}
+#finder-sec #pf-status{
+  color:var(--mu);
+}
+/* same treatment in light and dark — the weave is already dark */
+html.dark .dock-search,
+html.dark .top,
+html.dark .search-panel,
+html.dark #hist-sheet .sheet-hd{
+  background-color:#0a0c0d !important;
+  background-image:var(--carbon-weave) !important;
+  color:var(--carbon-text) !important;
+  border-color:rgba(197,204,212,.42) !important;
+}
+html.dark .dock-search svg,
+html.dark #finder-sec .pf-search svg{stroke:var(--carbon-silver) !important}
+html.dark .dock-search input,
+html.dark .top input,
+html.dark .search-panel input,
+html.dark #finder-sec .pf-search input{color:var(--carbon-text) !important}
+
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<script>
+/* efp-v31 polish helpers: keep polish CSS last, label loading / empty states */
+(function(){
+  var st=document.getElementById('efp-polish');
+  function last(){ var h=document.head; if(st && h.lastElementChild!==st) h.appendChild(st); }
+  document.addEventListener('DOMContentLoaded',last);
+  window.addEventListener('load',function(){ last(); setTimeout(last,600); });
+  document.addEventListener('efp-data-ready',function(){ last(); setTimeout(last,500); });
+  setTimeout(last,1500);
+  var SEL='#cat-status,#pf-status,#oil-body>p,#scan-msg,.home-msg,#aisin-empty';
+  var t=null;
+  function mark(){
+    t=null;
+    document.querySelectorAll(SEL).forEach(function(el){
+      var s=(el.textContent||'').trim();
+      var loading=/^(Loading|Catalogue is still loading)/i.test(s);
+      var empty=/^(No matches|No matching|No recent|No parts|The Product Finder list could not)/i.test(s) && el.id!=='scan-msg';
+      el.classList.toggle('efp-loading',loading);
+      el.classList.toggle('efp-empty',empty);
+    });
+  }
+  function sched(){ if(!t) t=setTimeout(mark,80); }
+  function start(){
+    mark();
+    try{ new MutationObserver(sched).observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
+</head>
+<body class="efp-land">
+<!-- efp-v16-land -->
+<div id="efp-land">
+  <div class="land-top">
+  <button type="button" class="hist-chip" id="hist-chip" aria-haspopup="dialog" aria-controls="hist-sheet">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v16l-6-3.2L6 21V5a1 1 0 0 1 1-1z"/></svg>
+    Search history
+  </button>
+  <img class="land-logo" src="logo.png" width="40" height="40" alt="Easy Finder Product">
+  </div>
+  <div class="land-emblem">
+    <picture>
+      <source type="image/webp" srcset="images/brand-emblem.webp 1x, images/brand-emblem@2x.webp 2x" sizes="(min-width:800px) 240px, min(58vw, 280px)">
+      <img src="images/brand-emblem.jpg" width="560" height="560" alt="SERCH FINDER Automotive Products" decoding="async">
+    </picture>
+  </div>
+  <div class="land-copy">
+    <h1 class="land-h">Searched?<br>Found!</h1>
+    <p class="land-sub">The quick and easy way to find the right products for your vehicle.</p>
+  </div>
+  <div class="land-hero" aria-hidden="true">
+    <img src="images/land-hero.webp" alt="" width="1500" height="1140" decoding="async">
+  </div>
+  <div class="land-actions">
+    <button type="button" class="land-cta" id="oil-guide-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2C12 2.2 6.2 10.2 6.2 15a5.8 5.8 0 0 0 11.6 0C17.8 10.2 12 2.2 12 2.2z"/></svg>
+      Use our oil guide
+    </button>
+    <button type="button" class="land-scan" id="scan-btn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg>
+      Scan
+    </button>
+    <!-- efp-v17-aisin-tile -->
+    <button type="button" class="land-brand" id="aisin-tile">
+      <img id="aisin-tile-img" alt="" width="56" height="56">
+      <span><b>AISIN / ADVICS</b><small>Browse product categories</small></span>
+    </button>
+    <!-- efp-v23-finder-tile -->
+    <button type="button" class="land-brand" id="finder-tile" data-go="finder">
+      <img src="images/approx/ventilated-curve-drilled-brake-rotor-jpg.webp" alt="" width="56" height="56">
+      <span><b>Product Finder</b><small>Search by OE number or vehicle</small></span>
+    </button>
+    <!-- /efp-v23-finder-tile -->
+    <!-- /efp-v17-aisin-tile -->
+  </div>
+</div>
+<div id="efp-dock">
+  <label class="dock-search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>
+    <input id="dock-q" type="search" placeholder="Start typing …" autocomplete="off" enterkeyhint="search" aria-label="Search the catalogue">
+  </label>
+  <button type="button" class="dock-menu" id="menu-btn" aria-label="Menu" aria-haspopup="dialog" aria-controls="menu-sheet">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+  </button>
+</div>
+<div id="efp-shade" class="efp-shade" hidden></div>
+<div id="hist-sheet" class="efp-sheet" hidden role="dialog" aria-labelledby="hist-title">
+  <div class="sheet-grab"></div>
+  <div class="sheet-hd"><h2 id="hist-title">Search history</h2><button type="button" class="sheet-x" data-close="hist-sheet" aria-label="Close">Close</button></div>
+  <p class="sheet-lead">Recent searches on this device.</p>
+  <div id="hist-list" class="sheet-list"></div>
+  <p id="hist-empty" class="sheet-lead" hidden>No recent searches yet.</p>
+</div>
+<div id="menu-sheet" class="efp-sheet" hidden role="dialog" aria-labelledby="menu-title">
+  <div class="sheet-grab"></div>
+  <div class="sheet-brand">
+    <img src="logo.png" width="44" height="44" alt="">
+    <div><b id="menu-title">Easy Finder Product</b><span>Parts, lubricants and prices</span></div>
+  </div>
+  <div class="sheet-list">
+    <button type="button" class="sheet-item" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10.5V20h12v-9.5"/></svg> Home</button>
+    <button type="button" class="sheet-item" data-go="oil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s3 3.2 3 6.2A3 3 0 1 1 9 9.2C9 6.2 12 3 12 3z"/></svg> Oil guide</button>
+    <button type="button" class="sheet-item" data-go="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5h3M16 4h3v3M20 16v3h-3M8 20H5v-3"/></svg> Scan</button>
+    <button type="button" class="sheet-item" data-go="featured"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.6H21l-5.4 4 2.1 6.4L12 16.8 6.3 20l2.1-6.4L3 9.6h6.8z"/></svg> Featured parts</button>
+    <button type="button" class="sheet-item" data-go="vin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h6M7 14h10"/></svg> Chassis / VIN</button>
+    <!-- efp-v17-menu -->
+    <button type="button" class="sheet-item" data-go="oem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg> Online catalogues</button>
+    <button type="button" class="sheet-item" data-go="aisin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="7" height="6" rx="1"/><rect x="13" y="5" width="7" height="6" rx="1"/><rect x="4" y="13" width="7" height="6" rx="1"/><rect x="13" y="13" width="7" height="6" rx="1"/></svg> AISIN / ADVICS</button>
+    <!-- /efp-v17-menu -->
+
+    <button type="button" class="sheet-item" data-go="variant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h10M5 17h7"/></svg> Variant search</button>
+    <button type="button" class="sheet-item" data-go="advanced"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6M8 10h4M10 8v4"/></svg> Advanced search</button>
+    <button type="button" class="sheet-item" data-go="diagrams"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="16" r="1.4"/><path d="M9 10.4v4.2M10.2 9.6l3.4 1.8"/></svg> Parts diagrams</button>
+    <button type="button" class="sheet-item" data-go="finder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/><path d="M8 11h6M11 8v6"/></svg> Product Finder</button>
+    <button type="button" class="sheet-item" id="menu-myphotos" data-go="myphotos" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg> My photos</button>
+    <button type="button" class="sheet-item" data-go="browse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6zM10 8h4"/></svg> Browse by make</button>
+    <a class="sheet-item" data-go="prices" href="https://shybin3862.github.io/pricelist-m9957q/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12v14H6z"/><path d="M9 9h6M9 13h4"/></svg> Price list</a>
+    <button type="button" class="sheet-item" id="menu-theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-5-4-8-9-8z"/></svg> Dark / light mode</button>
+  </div>
+  <p class="menu-note">Confirm fitment before sale. Stock is shown only when a count is on file.</p>
+</div>
+<div id="scan-sheet" class="efp-sheet" hidden role="dialog" aria-labelledby="scan-title">
+  <div class="sheet-grab"></div>
+  <div class="sheet-hd"><h2 id="scan-title">Scan</h2><button type="button" class="sheet-x" data-close="scan-sheet" aria-label="Close">Close</button></div>
+  <p class="sheet-lead">Scan a barcode, QR code or part number with the camera, take a photo, or type the number below.</p>
+  <div id="scan-preview" class="scan-preview">
+    <video id="scan-video" playsinline webkit-playsinline muted autoplay></video>
+    <div class="scan-frame" aria-hidden="true"></div>
+  </div>
+  <div class="home-row scan-actions">
+    <button type="button" class="land-cta" id="scan-live-btn" style="margin:0" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
+      Scan with camera
+    </button>
+    <button type="button" class="land-scan" id="scan-cam-btn" style="margin:0">Take photo</button>
+    <button type="button" class="land-scan" id="scan-gal-btn" style="margin:0">Choose from gallery</button>
+  </div>
+  <p class="scan-alt"><button type="button" class="scan-type-instead" id="scan-type-instead">Type number instead</button></p>
+  <input type="file" id="scan-cam" accept="image/*" capture="environment" hidden>
+  <input type="file" id="scan-gal" accept="image/*" hidden>
+  <p class="sheet-lead" id="scan-msg" role="status"></p>
+  <label class="oil-q">Chassis / VIN no. (from Mulkiya)
+    <input id="scan-vin" maxlength="32" autocomplete="off" spellcheck="false" placeholder="e.g. JTMHV05J… or GRJ200-1234567" aria-label="Chassis or VIN number from the Mulkiya">
+  </label>
+  <div class="home-row" style="margin:0 0 14px"><button type="button" class="land-cta" id="scan-vin-go" style="margin:0">Find by chassis / VIN</button></div>
+  <label class="oil-q">Part number or keyword
+    <input id="scan-pn" autocomplete="off" spellcheck="false" placeholder="Item no. / OEM / keyword" aria-label="Part number">
+  </label>
+  <div class="home-row" style="margin:0 0 14px"><button type="button" class="land-cta" id="scan-pn-go" style="margin:0">Find part</button></div>
+</div>
+<div id="oil-sheet" class="efp-sheet" hidden role="dialog" aria-labelledby="oil-title">
+  <div class="sheet-grab"></div>
+  <div class="sheet-hd">
+    <button type="button" class="sheet-back" id="oil-back">Back</button>
+    <h2 id="oil-title">Oil guide</h2>
+    <button type="button" class="sheet-x" data-close="oil-sheet" aria-label="Close">Close</button>
+  </div>
+  <p class="sheet-lead" id="oil-lead">Choose make, model, year, engine and fuel. Matching lubricants come from the catalogue and price list. Confirm the grade and approval before sale.</p>
+  <p id="oil-path" class="oil-path"></p>
+  <div id="oil-body"></div>
+</div>
+<!-- /efp-v16-land -->
+<header>
+  <img class="logo" src="logo.png" width="40" height="40" alt="">
+  <div>
+    <h1>Easy Finder <span>Product</span></h1>
+    <div class="sub">SHYBIN — vehicle-first parts lookup with prices · make → model → year / engine</div>
+  </div>
+  <button type="button" class="theme-toggle" id="th" aria-label="Switch to dark mode" title="Toggle dark mode">
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5a1 1 0 0 1 1-1h0a1 1 0 0 1 1 1v1a1 1 0 0 1-2 0zm0 14a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1zm7.5-6.5a1 1 0 0 1 1-1h1a1 1 0 1 1 0 2h-1a1 1 0 0 1-1-1zM4.5 12a1 1 0 0 1-1 1h-1a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1zm13.07-5.57a1 1 0 0 1 1.41 0l.71.7a1 1 0 1 1-1.41 1.42l-.71-.71a1 1 0 0 1 0-1.41zM4.93 17.66a1 1 0 0 1 1.41 0l.71.71a1 1 0 0 1-1.41 1.41l-.71-.7a1 1 0 0 1 0-1.42zm12.73 2.12a1 1 0 0 1 0-1.41l.71-.71a1 1 0 0 1 1.41 1.41l-.7.71a1 1 0 0 1-1.42 0zM5.64 5.64a1 1 0 0 1 1.41 0l.71.71A1 1 0 0 1 6.35 7.76l-.71-.71a1 1 0 0 1 0-1.41zM12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg>
+  </button>
+</header>
+<div class="wrap">
+  <div class="side">
+    <h3>1. Pick make</h3>
+    <div style="padding:0 12px 8px"><input id="ms" placeholder="Type make e.g. Toyota"></div>
+    <div id="mlist"></div>
+    <h3>2. Pick model</h3>
+    <div style="padding:0 12px 8px"><input id="vs" placeholder="Type model e.g. Camry"></div>
+    <div id="vlist"></div>
+  </div>
+  <div class="main">
+<div id="home-front"><section class="home-sec" id="featured-sec"><h2>Featured parts</h2><p class="home-lead">A few items from the catalogue, shown straight away while the full list loads.</p><div class="feat-grid"><a class="feat-card" data-sku="20793L" href="#part=20793L"><img src="images/20793L_fdcc57524d071f13.webp" alt="Photo" width="160" height="160" loading="lazy"><div class="feat-body"><b>20793L</b><div class="feat-desc">ENGINE OIL SPECIAL TEC AA 5W-20 4/5L</div><div class="feat-brand">MOLY</div><div class="price"><span class="cur">AED</span> <b>667.80</b> <small>incl. 5% VAT</small> <span class="pk">· 4 × 5 L</span></div><span class="badge">Photo</span></div></a><a class="feat-card" data-sku="2451L" href="#part=2451L"><img src="images/2451L_c1b185efb82e97a5.webp" alt="Photo" width="160" height="160" loading="lazy"><div class="feat-body"><b>2451L</b><div class="feat-desc">ENGINE OIL SYNTH ENERGY 0W-40 4/4L</div><div class="feat-brand">MOLY</div><div class="price"><span class="cur">AED</span> <b>681.66</b> <small>incl. 5% VAT</small> <span class="pk">· 4 × 4 L</span></div><span class="badge">Photo</span></div></a><a class="feat-card" data-sku="21590L" href="#part=21590L"><img src="images/21590L_bf18406bb6d73625.webp" alt="Photo" width="160" height="160" loading="lazy"><div class="feat-body"><b>21590L</b><div class="feat-desc">ENGINE OIL TOURING HIGH TECH SPECIAL 20W-50 12/1L</div><div class="feat-brand">MOLY</div><div class="price"><span class="cur">AED</span> <b>419.58</b> <small>incl. 5% VAT</small> <span class="pk">· 12 × 1 L</span></div><span class="badge">Photo</span></div></a><a class="feat-card" data-sku="21161L" href="#part=21161L"><img src="images/21161L_cc09e4b0f307ae37.webp" alt="Photo" width="160" height="160" loading="lazy"><div class="feat-body"><b>21161L</b><div class="feat-desc">BRAKE FLUID DOT 5.1 6/500ML</div><div class="feat-brand">MOLY</div><div class="price"><span class="cur">AED</span> <b>172.62</b> <small>incl. 5% VAT</small> <span class="pk">· 6 × 500 mL</span></div><span class="badge">Photo</span></div></a><a class="feat-card" data-sku="21146L" href="#part=21146L"><img src="images/21146L_bc9acf18289eda34.webp" alt="Photo" width="160" height="160" loading="lazy"><div class="feat-body"><b>21146L</b><div class="feat-desc">RADIATOR ANTI FREEZE KFS 2001/12 PLUS FLUID RED COLOUR 4/5L</div><div class="feat-brand">MOLY</div><div class="price"><span class="cur">AED</span> <b>469.98</b> <small>incl. 5% VAT</small> <span class="pk">· 4 × 5 L</span></div><span class="badge">Photo</span></div></a><a class="feat-card" data-sku="W 719/30" href="#part=W 719/30"><img src="images/W_719_30_421dc336a2a5028f.webp" alt="Source: MANN-FILTER" width="160" height="160" loading="lazy"><div class="feat-body"><b>W 719/30</b><div class="feat-desc">OIL FILTER-GOLF III/VI VW 034115561A CAR MANN</div><div class="feat-brand">MANN</div><div class="price none">Price on request</div><span class="badge">Source: MANN-FILTER</span></div></a><a class="feat-card" data-sku="C 15 143/1" href="#part=C 15 143/1"><img src="images/C_15_143_1_f07e715324e08b3b.webp" alt="Source: MANN-FILTER" width="160" height="160" loading="lazy"><div class="feat-body"><b>C 15 143/1</b><div class="feat-desc">AIR FILTER BM 13712247444 CAR MANN</div><div class="feat-brand">MANN</div><div class="price none">Price on request</div><span class="badge">Source: MANN-FILTER</span></div></a><a class="feat-card" data-sku="CU 24 004" href="#part=CU 24 004"><img src="images/CU_24_004_2122215db5a5c319.webp" alt="Source: MANN-FILTER" width="160" height="160" loading="lazy"><div class="feat-body"><b>CU 24 004</b><div class="feat-desc">CABIN AIR FILTER HY 97133-2E250 TUCSON MANN</div><div class="feat-brand">MANN</div><div class="price none">Price on request</div><span class="badge">Source: MANN-FILTER</span></div></a><a class="feat-card" data-sku="WK 69" href="#part=WK 69"><img src="images/WK_69_502b1fe49b1e8bd7.webp" alt="Source: MANN-FILTER" width="160" height="160" loading="lazy"><div class="feat-body"><b>WK 69</b><div class="feat-desc">FUEL FILTER AU 1K0201051C A1(8X) MANN</div><div class="feat-brand">MANN</div><div class="price none">Price on request</div><span class="badge">Source: MANN-FILTER</span></div></a><a class="feat-card" data-sku="KYB-SM5201" href="#part=KYB-SM5201"><img src="images/KYB-SM5201_6a78bac2051de5ef.webp" alt="Source: rockauto.com" width="160" height="160" loading="lazy"><div class="feat-body"><b>KYB-SM5201</b><div class="feat-desc">MOUNTING KIT HY ACCENT FRONT RH/LH 200001- KYB</div><div class="feat-brand">KYB</div><div class="price none">Price on request</div><span class="badge">Source: rockauto.com</span></div></a><a class="feat-card" data-sku="KYB-SM5148" href="#part=KYB-SM5148"><img src="images/KYB-SM5148_269d66e961d122ab.webp" alt="Source: rockauto.com" width="160" height="160" loading="lazy"><div class="feat-body"><b>KYB-SM5148</b><div class="feat-desc">MOUNTING KIT HY ACCENT REAR RH/LH 199501-200001 KYB</div><div class="feat-brand">KYB</div><div class="price none">Price on request</div><span class="badge">Source: rockauto.com</span></div></a><a class="feat-card" data-sku="A1N005" href="#part=A1N005"><img src="images/approx/brake-pad-jpg.webp" alt="Approximate – typical brake pad" width="160" height="160" loading="lazy"><div class="feat-body"><b>A1N005</b><div class="feat-desc">BRAKE PAD FRONT LE 04465-60190/SN101P LX470 199801-200707 ADVICS</div><div class="feat-brand">ADVICS</div><div class="price none">Price on request</div><span class="badge approx">Approximate – typical brake pad</span></div></a></div></section>
+<section class="home-sec" id="vin-sec">
+  <div class="search-panel">
+  <h2>Chassis / VIN no. (from Mulkiya)</h2>
+  <p class="home-lead">Enter the 17-character VIN or the Japanese frame number printed on the Mulkiya (for example GRJ200-1234567 or KDH223-1234567). A Mulkiya card number or number plate cannot be looked up — there is no public data for those.</p>
+  <div class="home-row">
+    <input id="vin_q" maxlength="32" autocomplete="off" spellcheck="false" placeholder="e.g. JTMHV05J… or KDH223-1234567" aria-label="Chassis or VIN number from the Mulkiya">
+    <button type="button" id="vin_go">Find parts</button>
+  </div>
+  <p class="vin-hint">Decoded offline from the chassis / VIN. An online US check is used only as a bonus when the network is available; GCC vehicles often decode poorly there. Results are for this vehicle only — not every variant of the brand. Confirm fitment before sale.</p>
+  </div>
+  <p class="home-msg" id="vin_msg" role="status"></p>
+  <div id="vin-results" hidden></div>
+  <div id="vin-alt" hidden></div>
+</section>
+
+<!-- efp-v17-oem-sec -->
+<section class="home-sec" id="oem-sec">
+  <h2>Online catalogues</h2>
+  <p class="home-lead">Open an external catalogue to look up the part number, then search that number here. These links open in a new tab. We do not copy their data.</p>
+  <a class="oem-card" href="https://catalogs.ssg.asia/nissan/?lang=en" target="_blank" rel="noopener">
+    <b>Nissan genuine catalogue</b>
+    <span>External catalogue - find the Nissan part number, then search it here.</span>
+  </a>
+  <a class="oem-card" href="https://www.autodoc24.fr/spares/peugeot" target="_blank" rel="noopener">
+    <b>Peugeot parts (Autodoc)</b>
+    <span>External catalogue - find the part number, then search it here.</span>
+  </a>
+</section>
+<!-- /efp-v17-oem-sec -->
+
+<section class="home-sec" id="variant-sec">
+  <h2>Variant search</h2>
+  <p class="home-lead">Search by make, model, year and engine. This is separate from the VIN search above. The lists on the left stay available too.</p>
+  <div class="home-grid-var">
+    <label>Make<select id="var_make"><option value="">All makes</option></select></label>
+    <label>Model<select id="var_model"><option value="">All models</option></select></label>
+    <label>Year<select id="var_year"><option value="">All years</option></select></label>
+    <label>Engine<select id="var_eng"><option value="">All engines</option></select></label>
+  </div>
+  <div class="home-row">
+    <input id="var_q" placeholder="Item no. / OEM / keyword" aria-label="Keyword">
+    <button type="button" id="var_go">Search variants</button>
+  </div>
+</section>
+<section class="home-sec" id="adv-sec">
+  <h2>Advanced search</h2>
+  <p class="home-lead">Combine filters to narrow the catalogue. This is separate from the VIN search and the basic variant search above. Works offline. Filters with no data in the catalogue are hidden.</p>
+  <div class="home-grid-var" id="adv-grid">
+    <label id="adv-make-wrap">Make<select id="adv_make"><option value="">All makes</option></select></label>
+    <label id="adv-model-wrap">Model<select id="adv_model"><option value="">All models</option></select></label>
+    <label id="adv-y0-wrap">Year from<select id="adv_y0"><option value="">Any</option></select></label>
+    <label id="adv-y1-wrap">Year to<select id="adv_y1"><option value="">Any</option></select></label>
+    <label id="adv-eng-wrap">Engine size / code<select id="adv_eng"><option value="">All engines</option></select></label>
+    <label id="adv-fuel-wrap" hidden>Fuel<select id="adv_fuel"><option value="">All fuels</option></select></label>
+    <label id="adv-tag-wrap" hidden>Variant tags<select id="adv_tag"><option value="">All tags</option></select></label>
+    <label id="adv-cat-wrap">Category<select id="adv_cat"><option value="">All categories</option></select></label>
+    <label id="adv-brand-wrap">Brand<select id="adv_brand"><option value="">All brands</option></select></label>
+    <label id="adv-pmin-wrap">Price from (AED)<input id="adv_pmin" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Min"></label>
+    <label id="adv-pmax-wrap">Price to (AED)<input id="adv_pmax" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Max"></label>
+    <label id="adv-pn-wrap">Part number / cross-ref<input id="adv_pn" placeholder="Item no. or cross-ref" autocomplete="off" spellcheck="false"></label>
+  </div>
+  <div class="adv-checks" id="adv-checks">
+    <label id="adv-exact-wrap"><input type="checkbox" id="adv_exact"> Has exact photo</label>
+    <label id="adv-priced-wrap"><input type="checkbox" id="adv_priced"> Has price</label>
+  </div>
+  <div class="home-row adv-actions">
+    <span id="adv-count" class="home-msg" role="status"></span>
+    <button type="button" class="ghost" id="adv_clear">Clear filters</button>
+  </div>
+</section>
+<section class="home-sec" id="myphotos-sec" hidden>
+  <h2>My photos</h2>
+  <p class="home-lead">Photos you uploaded on this device. Search by part number; tap a photo to open that part.</p>
+  <div class="home-row">
+    <input id="myph_q" placeholder="Search by part number" aria-label="Search my photos" autocomplete="off">
+    <button type="button" class="ghost" id="myph_close">Close</button>
+  </div>
+  <div id="myph-grid" class="myph-grid"></div>
+  <p id="myph-empty" class="home-lead" hidden>No uploaded photos yet.</p>
+</section>
+<section class="home-sec" id="diagram-sec">
+  <h2>Parts diagrams</h2>
+  <p class="home-lead">Exploded reference diagrams. Tap a code or a part for quantity in the assembly, catalogue matches, price incl. 5% VAT and availability. Pinch to zoom, drag to pan. Original line art — codes such as RS-11 are our numbers, not OEM part numbers.</p>
+  <div class="diag-tabs" id="diag-tabs"></div>
+  <div class="diag-stage" id="diag-stage"></div>
+  <div id="diag-pop" hidden></div>
+</section>
+<!-- efp-v17-aisin-sec -->
+<section class="home-sec" id="aisin-sec">
+  <h2>AISIN / ADVICS</h2>
+  <p class="home-lead">Product categories as listed on the official AISIN Aftermarket site. Tap a category to see matching AISIN or ADVICS parts in this catalogue. Prices and stock are shown only when they are on the price list.</p>
+  <div id="aisin-grid" class="aisin-grid"></div>
+  <div id="aisin-cat-view" hidden>
+    <button type="button" id="aisin-back">All categories</button>
+    <h3 id="aisin-cat-title"></h3>
+    <p class="home-lead" id="aisin-cat-lead"></p>
+    <div id="aisin-cat-list"></div>
+    <p id="aisin-empty" hidden>Ask us for this part</p>
+  </div>
+  <p class="aisin-credit" id="aisin-credit">Photos: aisinaftermarket.eu (official product images).</p>
+</section>
+<!-- /efp-v17-aisin-sec -->
+<!-- efp-v23-finder-sec -->
+<section class="home-sec" id="finder-sec">
+  <div class="search-panel">
+  <h2>Product Finder</h2>
+  <p class="home-lead">Search this cross-reference catalogue by OE number or vehicle. Prices and stock appear only when the same OE is already on the price list. Photos are approximate typical parts, not the exact item.</p>
+  <div class="pf-search">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>
+    <input id="pf-q" type="search" placeholder="OE number or vehicle, e.g. 48510-AE031 or hiace 2TR" autocomplete="off" enterkeyhint="search" aria-label="Search Product Finder">
+  </div>
+  <div class="chips" id="pf-cat-chips"></div>
+  <div class="chips" id="pf-make-chips"></div>
+  </div>
+  <div class="pf-tiles" id="pf-tiles"></div>
+  <p id="pf-status"></p>
+  <div class="feat-grid" id="pf-results"></div>
+</section>
+<!-- /efp-v23-finder-sec -->
+</div>
+<p id="cat-status">Loading the full catalogue…</p>
+    <div class="top">
+      <div id="vt"></div>
+      <input id="q" placeholder="Search item no. / OEM / keyword (press / )" style="width:100%">
+      <div class="filters">
+        <select id="year"><option value="">All years</option></select>
+        <select id="eng"><option value="">All engines</option></select>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="bar"><span id="cnt"></span><span class="sp"></span><button class="ghost" id="more">Show more</button><button id="csv">Export CSV</button></div>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Item No.</th><th>Description</th><th>Brand</th><th>Application</th><th>Year</th><th>Engine</th><th>Category</th><th>UoM</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<footer>Confirm fitment before sale. Make, model, year and engine are parsed from item descriptions and are not verified fitment. Stock quantities are not shown. Prices in AED incl. 5% VAT (price list); parts without a price show Price on request. Data from Product Catalogue (27,761 items).</footer>
+<div id="det"></div>
+
+<script>
+var RAW,CATS,BRANDS,UOMS,MAKES,MODELS,ENGS,ROWS;
+var makeCount,modelCount,MAKE_LIST;
+var make='',model=null,year='',eng='',cat='',shown=80,res=[];
+var STEP=80;
+function showBrand(b){if(!b)return '';if(/^new\\s*east$/i.test(b)||String(b).toUpperCase()==='NEWEAST')return '\u2014';return b;}
+const N=s=>String(s).toUpperCase().replace(/[-\s.\/]/g,'');
+
+function matchQ(r,qraw){
+  const q=qraw.trim(); if(!q) return true;
+  const U=q.toUpperCase();
+  const nq=N(U);
+  const toks=U.split(/\s+/).filter(Boolean);
+  const terms=(toks.filter(t=>t.length>1).length?toks.filter(t=>t.length>1):toks);
+  if(!terms.every(t=>r.u.includes(t)||r.k.includes(N(t)))) return false;
+  const partish=/[0-9]/.test(U) && /[A-Z0-9][\-\/ ][A-Z0-9]/.test(U);
+  if(!partish) return true;
+  const flex=U.replace(/[\-\s.\/]+/g,'[\\-\\s.\\/]*');
+  const bounded=new RegExp('(^|[^A-Z0-9])'+flex+'([^A-Z0-9]|$)');
+  if(bounded.test(r.u)) return true;
+  if(N(r._sku)===nq) return true;
+  if(nq.length>=6 && r.k.includes(nq)) return true;
+  return false;
+}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function yrLab(a,b){return b?a+'\u2013'+b:a+'\u2013';}
+function yearHit(ranges, year){
+  if(!year) return true;
+  const y=+year;
+  if(!ranges||!ranges.length) return false;
+  return ranges.some(([a,b])=>b? (a<=y && y<=b) : (a<=y));
+}
+function efpHydrate(data){
+RAW=data; window.RAW=RAW;
+CATS=RAW.cats; BRANDS=RAW.brands; UOMS=RAW.uoms; MAKES=RAW.makes; MODELS=RAW.models; ENGS=RAW.engines; ROWS=RAW.rows;
+ROWS.forEach(r=>{
+  r._sku=r[0]; r._desc=r[1]; r._brand=showBrand(BRANDS[r[2]]); r._cat=CATS[r[3]]||''; r._uom=UOMS[r[4]]||'';
+  r._apps=(r[5]||[]).map(([mk,md])=>({mk, md, make:MAKES[mk], model: md>=0?MODELS[md]:''}));
+  r._years=r[6]||[];
+  r._eng=(r[7]||[]).map(i=>ENGS[i]).filter(Boolean);
+  r.u=(r._sku+' '+r._desc+' '+r._brand+' '+r._cat+' '+r._apps.map(a=>a.make+' '+a.model).join(' ')+' '+r._eng.join(' ')).toUpperCase();
+  r.k=N(r._sku+' '+r._desc);
+});
+makeCount={}; modelCount={};
+ROWS.forEach(r=>{
+  const seenM=new Set(), seenV=new Set();
+  r._apps.forEach(a=>{
+    if(!seenM.has(a.make)){makeCount[a.make]=(makeCount[a.make]||0)+1; seenM.add(a.make);}
+    const key=a.make+'|'+a.model;
+    if(!seenV.has(key)){modelCount[key]=(modelCount[key]||0)+1; seenV.add(key);}
+  });
+});
+MAKE_LIST=Object.keys(makeCount).sort((a,b)=>makeCount[b]-makeCount[a]||a.localeCompare(b));
+
+mlist(); vlist(); run();
+}
+
+function mlist(){
+  const f=$('ms').value.toUpperCase().trim();
+  let h=`<div class="v ${make?'':'on'}" data-m=""><span>All makes</span><small>${ROWS.length}</small></div>`;
+  MAKE_LIST.filter(m=>!f||m.toUpperCase().includes(f)).forEach(m=>{
+    h+=`<div class="v ${m===make?'on':''}" data-m="${esc(m)}"><span>${esc(m)}</span><small>${makeCount[m]}</small></div>`;
+  });
+  $('mlist').innerHTML=h;
+}
+function vlist(){
+  const f=$('vs').value.toUpperCase().trim();
+  let items=[];
+  if(make){
+    Object.keys(modelCount).forEach(k=>{
+      if(k.startsWith(make+'|')){
+        const md=k.slice(make.length+1);
+        items.push({model:md, n:modelCount[k]});
+      }
+    });
+  } else {
+    const agg={};
+    Object.keys(modelCount).forEach(k=>{
+      const md=k.split('|').slice(1).join('|');
+      if(!md) return;
+      agg[md]=(agg[md]||0)+modelCount[k];
+    });
+    items=Object.keys(agg).map(md=>({model:md,n:agg[md]}));
+  }
+  items.sort((a,b)=>{
+    if(!a.model && b.model) return 1;
+    if(a.model && !b.model) return -1;
+    return b.n-a.n||a.model.localeCompare(b.model);
+  });
+  const allOn=model===null;
+  let h=`<div class="v ${allOn?'on':''}" data-v="*"><span>All models</span></div>`;
+  items.filter(it=>!f||(it.model||'UNSPECIFIED').toUpperCase().includes(f)).forEach(it=>{
+    const lab=it.model||'Unspecified (make only)';
+    const val=it.model===''?'__NONE__':it.model;
+    const on=model!==null && ((it.model===''&&model==='')||it.model===model);
+    h+=`<div class="v ${on?'on':''}" data-v="${esc(val)}"><span>${esc(lab)}</span><small>${it.n}</small></div>`;
+  });
+  $('vlist').innerHTML=h;
+}
+function fillYearEng(base){
+  const ys=new Set(), es=new Set();
+  base.forEach(r=>{
+    (r._years||[]).forEach(([a,b])=>{for(let y=a;y<=(b||a);y++) ys.add(y);});
+    r._eng.forEach(e=>es.add(e));
+  });
+  const ykeep=year, ekeep=eng;
+  $('year').innerHTML='<option value="">All years</option>'+[...ys].sort((a,b)=>a-b).map(y=>`<option ${y==ykeep?'selected':''} value="${y}">${y}</option>`).join('');
+  $('eng').innerHTML='<option value="">All engines</option>'+[...es].sort().map(e=>`<option ${e===ekeep?'selected':''} value="${esc(e)}">${esc(e)}</option>`).join('');
+  year=$('year').value; eng=$('eng').value;
+}
+function appOk(r){
+  if(!make && model===null) return true;
+  return r._apps.some(a=>{
+    if(make && a.make!==make) return false;
+    if(model===null) return true;
+    if(model==='') return !a.model;
+    return a.model===model;
+  });
+}
+function run(){
+  const pool=[];
+  for(const r of ROWS){
+    if(!appOk(r)) continue;
+    if($('q').value.trim() && !matchQ(r,$('q').value)) continue;
+    pool.push(r);
+  }
+  fillYearEng(pool);
+  const base=pool.filter(r=>(!year||yearHit(r._years,year))&&(!eng||r._eng.includes(eng)));
+  const cc={}; base.forEach(r=>cc[r._cat]=(cc[r._cat]||0)+1);
+  $('chips').innerHTML=`<button type="button" class="chip ${cat?'':'on'}" data-c="">All ${base.length}</button>`+
+    Object.keys(cc).sort((a,b)=>cc[b]-cc[a]).map(c=>`<button type="button" class="chip ${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)} ${cc[c]}</button>`).join('');
+  res=cat?base.filter(r=>r._cat===cat):base;
+  const bits=[make, model===null?'':(model||'Unspecified')].filter(Boolean);
+  $('vt').innerHTML=bits.length? `Parts for <b>${esc(bits.join(' \u00b7 '))}</b>` : 'All vehicles — pick a make on the left';
+  shown=STEP; draw();
+}
+function appText(r){
+  const parts=r._apps.map(a=>a.model? a.make+' '+a.model : a.make);
+  return [...new Set(parts)];
+}
+function draw(){
+  const slice=res.slice(0,shown);
+  $('cnt').textContent=res.length.toLocaleString()+' matches';
+  $('tb').innerHTML=slice.map((r,i)=>`<tr data-i="${i}">
+    <td><b>${esc(r._sku)}</b></td>
+    <td>${esc(r._desc)}</td>
+    <td>${esc(r._brand)}</td>
+    <td>${appText(r).map(x=>'<span class="tag">'+esc(x)+'</span>').join(' ')}</td>
+    <td>${(r._years||[]).map(([a,b])=>esc(yrLab(a,b))).join(', ')}</td>
+    <td>${r._eng.map(e=>'<span class="tag">'+esc(e)+'</span>').join(' ')}</td>
+    <td>${esc(r._cat)}</td>
+    <td>${esc(r._uom)}</td>
+  </tr>`).join('') || '<tr><td colspan="8" style="color:var(--mu);padding:20px">No matches.</td></tr>';
+  $('more').style.display=shown<res.length?'':'none';
+}
+$('mlist').onclick=e=>{const d=e.target.closest('.v'); if(!d)return; make=d.dataset.m||''; model=null; cat=''; year=''; eng=''; mlist(); vlist(); run();};
+$('vlist').onclick=e=>{const d=e.target.closest('.v'); if(!d)return; const v=d.dataset.v; model=(v==='*'||v==null)?null:(v==='__NONE__'?'':v); cat=''; year=''; eng=''; vlist(); run();};
+$('ms').oninput=mlist; $('vs').oninput=vlist;
+$('q').oninput=()=>{clearTimeout(window._aft); window._aft=setTimeout(()=>{cat='';run();},120);};
+$('year').onchange=()=>{year=$('year').value; cat=''; run();};
+$('eng').onchange=()=>{eng=$('eng').value; cat=''; run();};
+$('chips').onclick=e=>{const c=e.target.closest('.chip'); if(!c)return; cat=c.dataset.c||''; shown=STEP; run();};
+$('more').onclick=()=>{shown+=STEP; draw();};
+$('tb').onclick=e=>{
+  const t=e.target.closest('tr[data-i]'); if(!t)return;
+  const r=res[+t.dataset.i]; if(!r)return;
+  $('det').innerHTML=`<button class="ghost" onclick="document.getElementById('det').classList.remove('open')" style="float:right">\u2715</button>
+    <h2>${esc(r._sku)}</h2>
+    <div class="k">Description</div>${esc(r._desc)}
+    <div class="k">Brand</div>${esc(r._brand)}
+    <div class="k">Category</div>${esc(r._cat)}
+    <div class="k">UoM</div>${esc(r._uom)||'\u2014'}
+    <div class="k">Application (from description)</div>${appText(r).join('<br>')||'\u2014'}
+    <div class="k">Year in description</div>${(r._years||[]).map(([a,b])=>yrLab(a,b)).join(', ')||'\u2014'}
+    <div class="k">Engine in description</div>${r._eng.join(', ')||'\u2014'}
+    <p class="k">Confirm fitment before sale. These tags are parsed from the item description and are not verified fitment. Stock quantities are not shown.</p>`;
+  $('det').classList.add('open');
+};
+$('csv').onclick=()=>{
+  const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const L=[['Item No.','Description','Brand','Category','UoM','Application (from description)','Year','Engine'].join(',')].concat(
+    res.map(r=>[r._sku,r._desc,r._brand,r._cat,r._uom,appText(r).join(' | '),(r._years||[]).map(([a,b])=>yrLab(a,b)).join(' | '),r._eng.join(' | ')].map(q).join(','))
+  );
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv'}));
+  a.download='easy-finder-product-'+(make||'all').replace(/\W+/g,'_')+'.csv'; a.click();
+};
+document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='SELECT'){e.preventDefault();$('q').focus();}
+  if(e.key==='Escape'){$('q').value='';$('det').classList.remove('open'); make=''; model=null; year=''; eng=''; cat=''; mlist(); vlist(); run();}
+});
+
+function applyTheme(dark, persist){
+  document.documentElement.classList.toggle('dark', dark);
+  document.body.classList.toggle('dark', dark);
+  var c=dark?'#07142E':'#0A5BD3';
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute('content',c);m.removeAttribute('media');});
+  var btn=$('th');
+  if(btn) btn.setAttribute('aria-label', dark?'Switch to light mode':'Switch to dark mode');
+  if(persist){ try{ localStorage.setItem('efp-theme', dark?'d':'l'); }catch(e){} }
+}
+(function(){
+  var t=null;
+  try{ t=localStorage.getItem('efp-theme')||localStorage.getItem('cef-theme')||localStorage.getItem('af2Theme'); }catch(e){}
+  var q=window.matchMedia('(prefers-color-scheme: dark)');
+  applyTheme(t==='d'||(t!=='l'&&q.matches), false);
+  q.addEventListener('change', function(e){
+    var cur=null; try{ cur=localStorage.getItem('efp-theme'); }catch(x){}
+    if(cur!=='d'&&cur!=='l') applyTheme(e.matches, false);
+  });
+  $('th').onclick=function(){ applyTheme(!document.documentElement.classList.contains('dark'), true); };
+})();
+</script>
+<script>
+/* efp-v16-boot */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var HIST_KEY='efp-search-history';
+  function histLoad(){
+    try{ var a=JSON.parse(localStorage.getItem(HIST_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; }
+  }
+  function histSave(items){
+    try{ localStorage.setItem(HIST_KEY, JSON.stringify(items.slice(0,20))); }catch(e){}
+  }
+  window.efpHistAdd=function(entry){
+    if(!entry||!entry.q) return;
+    var items=histLoad().filter(function(x){ return !(x.q===entry.q && (x.kind||'text')===(entry.kind||'text')); });
+    items.unshift({q:entry.q, kind:entry.kind||'text', ts:Date.now(), extra:entry.extra||null});
+    histSave(items);
+  };
+  window.efpHistLoad=histLoad;
+  function setThemeColor(c){
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){ m.setAttribute('content',c); });
+  }
+  function closeSheets(){
+    if(window.efpStopScanCamera) try{ window.efpStopScanCamera(); }catch(e){}
+    ['hist-sheet','menu-sheet','scan-sheet','oil-sheet'].forEach(function(id){ var el=$(id); if(el) el.hidden=true; });
+    if($('efp-shade')) $('efp-shade').hidden=true;
+  }
+  function openSheet(id){
+    closeSheets();
+    if($('efp-shade')) $('efp-shade').hidden=false;
+    if($(id)) $(id).hidden=false;
+    if(id==='scan-sheet' && window.efpPrepareScan) try{ window.efpPrepareScan(); }catch(e){}
+  }
+  window.efpOpenSheet=openSheet;
+  window.efpCloseSheets=closeSheets;
+  window.efpShowHome=function(){
+    document.documentElement.classList.remove('efp-skip-land');
+    document.body.classList.add('efp-land');
+    document.body.classList.remove('efp-app');
+    document.body.classList.remove('show-side');
+    closeSheets();
+    setThemeColor('#ffffff');
+    try{ if(history.replaceState) history.replaceState(null,'', location.pathname+location.search+(location.hash&&location.hash.indexOf('#part=')===0?'':'#home')); }catch(e){}
+    window.scrollTo(0,0);
+  };
+  window.efpShowApp=function(section){
+    document.documentElement.classList.remove('efp-skip-land');
+    document.body.classList.remove('efp-land');
+    document.body.classList.add('efp-app');
+    document.body.classList.toggle('efp-cart', section==='cart-sec');
+    document.body.classList.toggle('efp-finder', section==='finder-sec');
+    document.body.classList.toggle('efp-vin', section==='vin-sec');
+    setThemeColor(document.documentElement.classList.contains('dark')?'#07142E':'#0A5BD3');
+    var front=$('home-front');
+    if(front){
+      var secs=front.querySelectorAll('.home-sec');
+      if(section){
+        front.style.display='';
+        var show={}; show[section]=1;
+        if(section==='oem-sec'){ show['oem-sec']=1; }
+        secs.forEach(function(s){ var on=!!show[s.id]; s.hidden=!on; if(on) s.removeAttribute('hidden'); });
+        if(section==='cart-sec'){ var det=$('det'); if(det) det.classList.remove('open'); }
+        var el=$(section);
+        if(el) setTimeout(function(){ el.scrollIntoView({block:'start',behavior:'smooth'}); }, 50);
+      }else{
+        secs.forEach(function(s){ if(s.id!=='myphotos-sec') s.hidden=false; });
+        front.style.display='none';
+      }
+    }
+  };
+  function renderHist(){
+    var items=histLoad(), list=$('hist-list'), empty=$('hist-empty');
+    if(!list) return;
+    if(!items.length){
+      list.innerHTML='';
+      if(empty) empty.hidden=false;
+      return;
+    }
+    if(empty) empty.hidden=true;
+    list.innerHTML=items.map(function(it,i){
+      var when=it.ts? new Date(it.ts).toLocaleString() : '';
+      var kind=it.kind&&it.kind!=='text' ? ' · '+it.kind : '';
+      return '<button type="button" class="sheet-item" data-hist="'+i+'"><span>'+
+        String(it.q||'').replace(/[&<>"]/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]);})+
+        '<small class="hist-meta">'+when+kind+'</small></span></button>';
+    }).join('');
+  }
+  function runDockQuery(q, record){
+    q=(q||'').trim();
+    window.efpShowApp(null);
+    if($('q')) $('q').value=q;
+    if($('dock-q') && $('dock-q').value!==q) $('dock-q').value=q;
+    if(record && q) window.efpHistAdd({q:q, kind:'text'});
+    if(typeof window.run==='function') window.run();
+    else window._efpPendingQ=q;
+    var tbl=document.querySelector('.tbl');
+    if(tbl) tbl.scrollIntoView({block:'start',behavior:'smooth'});
+  }
+  window.efpRunDockQuery=runDockQuery;
+  function onMenuGo(go){
+    closeSheets();
+    if(go==='home'){ window.efpShowHome(); return; }
+    if(go==='oil'){ if(window.efpOpenOilGuide) window.efpOpenOilGuide(); else openSheet('oil-sheet'); return; }
+    if(go==='scan'){ openSheet('scan-sheet'); return; }
+    if(go==='prices') return;
+    if(go==='browse'){
+      window.efpShowApp(null);
+      document.body.classList.add('show-side');
+      var side=document.querySelector('.side');
+      if(side) side.scrollIntoView({block:'start',behavior:'smooth'});
+      return;
+    }
+    var map={featured:'featured-sec',vin:'vin-sec',oem:'oem-sec',aisin:'aisin-sec',variant:'variant-sec',advanced:'adv-sec',diagrams:'diagram-sec',finder:'finder-sec',myphotos:'myphotos-sec',cart:'cart-sec'};
+    var sec=map[go];
+    if(sec){
+      window.efpShowApp(sec);
+      if(go==='myphotos' && typeof window.efpOpenMyPhotos==='function') window.efpOpenMyPhotos();
+      if(go==='aisin' && typeof window.efpOpenAisin==='function') window.efpOpenAisin();
+      if(go==='finder' && typeof window.efpOpenFinder==='function') window.efpOpenFinder();
+      if(go==='cart' && typeof window.efpOpenCart==='function') window.efpOpenCart();
+    }
+  }
+  function bind(){
+    if($('hist-chip')) $('hist-chip').onclick=function(){ renderHist(); openSheet('hist-sheet'); };
+    if($('menu-btn')) $('menu-btn').onclick=function(){ openSheet('menu-sheet'); };
+    if($('oil-guide-btn')) $('oil-guide-btn').onclick=function(){ if(window.efpOpenOilGuide) window.efpOpenOilGuide(); else openSheet('oil-sheet'); };
+    if($('scan-btn')) $('scan-btn').onclick=function(){ openSheet('scan-sheet'); };
+    if($('efp-shade')) $('efp-shade').onclick=closeSheets;
+    document.addEventListener('click',function(e){
+      var x=e.target.closest && e.target.closest('[data-close]');
+      if(x){ closeSheets(); return; }
+      var g=e.target.closest && e.target.closest('[data-go]');
+      if(g && g.getAttribute('data-go')!=='prices'){ e.preventDefault(); onMenuGo(g.getAttribute('data-go')); return; }
+      var h=e.target.closest && e.target.closest('[data-hist]');
+      if(h){
+        var it=histLoad()[+h.getAttribute('data-hist')];
+        if(!it) return;
+        closeSheets();
+        if(it.kind==='oil' && window.efpOpenOilGuide){ window.efpOpenOilGuide(it.extra||it.q); return; }
+        if(it.kind==='vin' && window.efpRunVin){ window.efpRunVin(it.q); return; }
+        runDockQuery(it.q, false);
+      }
+    });
+    if($('menu-theme')) $('menu-theme').onclick=function(){
+      var btn=$('th'); if(btn) btn.click();
+      if(!document.body.classList.contains('efp-land')) setThemeColor(document.documentElement.classList.contains('dark')?'#07142E':'#0A5BD3');
+    };
+    var dock=$('dock-q'), t=null;
+    if(dock){
+      dock.addEventListener('input',function(){
+        if($('q')) $('q').value=dock.value;
+        clearTimeout(t);
+        var v=dock.value.trim();
+        if(!v){ return; }
+        t=setTimeout(function(){ runDockQuery(dock.value, v.length>=2); }, 320);
+      });
+      dock.addEventListener('keydown',function(e){
+        if(e.key==='Enter'){ e.preventDefault(); clearTimeout(t); runDockQuery(dock.value, true); }
+      });
+    }
+    if($('q')){
+      $('q').addEventListener('input',function(){ if(dock && dock.value!==$('q').value) dock.value=$('q').value; });
+    }
+    if($('scan-vin-go')) $('scan-vin-go').onclick=function(){
+      var v=($('scan-vin')&&$('scan-vin').value||'').trim();
+      if(window.efpRunVin) window.efpRunVin(v);
+      else { if($('vin_q')) $('vin_q').value=v; onMenuGo('vin'); }
+    };
+    if($('scan-pn-go')) $('scan-pn-go').onclick=function(){
+      var v=($('scan-pn')&&$('scan-pn').value||'').trim();
+      closeSheets(); runDockQuery(v, !!v);
+    };
+    var back=document.createElement('button');
+    back.type='button'; back.className='efp-back'; back.id='efp-back'; back.setAttribute('aria-label','Home');
+    back.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+    back.onclick=function(){ window.efpShowHome(); };
+    var hdr=document.querySelector('header');
+    if(hdr && !$('efp-back')) hdr.insertBefore(back, hdr.firstChild);
+    var hash=location.hash||'';
+    if(/^#part=/.test(hash) || document.documentElement.classList.contains('efp-skip-land')){
+      window.efpShowApp(null);
+    }else if(hash==='#featured') onMenuGo('featured');
+    else if(hash==='#vin') onMenuGo('vin');
+    else if(hash==='#oem'||hash==='#catalogues') onMenuGo('oem');
+    else if(hash==='#aisin') onMenuGo('aisin');
+    else if(hash==='#finder') onMenuGo('finder');
+    else if(hash==='#advanced') onMenuGo('advanced');
+    else if(hash==='#cart') onMenuGo('cart');
+    else if(hash==='#oil') { if(window.efpOpenOilGuide) window.efpOpenOilGuide(); else openSheet('oil-sheet'); }
+    else { setThemeColor('#ffffff'); }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
+  document.addEventListener('efp-data-ready', function(){
+    if(window._efpPendingQ && typeof window.run==='function'){
+      if($('q')) $('q').value=window._efpPendingQ;
+      window.run();
+      window._efpPendingQ=null;
+    }
+  });
+})();
+</script>
+
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="diagrams.js"></script>
+<script src="extras.js"></script>
+<script src="scan.js"></script>
+<script src="cart.js"></script>
+<script src="finder.js"></script>
+<script src="vin.js"></script>
+
+<script>
+(function(){
+  /* Featured cards work on first paint; opening details waits for the catalogue. */
+  function goSku(sku){
+    if(!sku) return;
+    window._efpOpenSku=sku;
+    if(typeof window.efpOpenPart==='function'){ window.efpOpenPart(sku); return; }
+    var st=document.getElementById('cat-status');
+    if(st) st.textContent='Loading the catalogue so this part can be opened…';
+  }
+  document.addEventListener('click',function(e){
+    if(e.target.closest && e.target.closest('[data-cart-add], [data-cart-open], #cart-sec')) return;
+    var c=e.target.closest && e.target.closest('#featured-sec [data-sku], #diag-pop [data-sku], #diag-sheet [data-sku]');
+    if(!c) return;
+    e.preventDefault();
+    goSku(c.getAttribute('data-sku'));
+  });
+  async function efpBoot(){
+    var st=document.getElementById('cat-status');
+    try{
+      var res=await fetch('pf-data.json');
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      var data=await res.json();
+      if(typeof efpHydrate!=='function') throw new Error('hydrate missing');
+      efpHydrate(data);
+      if(st) st.hidden=true;
+      document.dispatchEvent(new Event('efp-data-ready'));
+      if(window._efpOpenSku && typeof window.efpOpenPart==='function') window.efpOpenPart(window._efpOpenSku);
+    }catch(err){
+      if(st){ st.hidden=false; st.textContent='Could not load the full catalogue. You can still browse featured parts. '+err; }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', efpBoot);
+  else efpBoot();
+})();
+</script>
+
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+
+</body>
+</html>

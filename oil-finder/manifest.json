@@ -1,0 +1,23 @@
+{
+ "name": "NEWEAST Oil Finder \u00b7 Beyond Genuine",
+ "short_name": "NEWEAST Oil",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "description": "NEWEAST Beyond Genuine \u00b7 find the right LIQUI MOLY lubricants by category, vehicle make, approval or product.",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
