@@ -427,6 +427,149 @@
     return texts.join('\n');
   }
 
+  /* ---------- efp-v41: part-type visual guess (DINOv2-small, on-device, lazy) ----------
+     Used only when no barcode / part number could be read. The photo is embedded at three
+     views (full, centre square, centre 70%), compared with DINOv2 embeddings of the catalogue
+     reference images (real photos where they exist + typical-part images + one pencil-coil
+     reference used only for matching, never displayed), and scores are grouped by part type. */
+  const DINO_EMB_URL='dino-embeddings.json';
+  const DINO_MODEL_URL='vendor/dino/dinov2-small-q4.onnx';
+  const ORT_MODULE_URL='vendor/ort/ort.wasm.min.mjs';
+  const ORT_WASM_DIR='vendor/ort/';
+  let dinoOrt=null, dinoSess=null, dinoSessP=null, dinoRefs=null, dinoRefsP=null;
+  async function loadDinoSession(status){
+    if(dinoSess) return dinoSess;
+    if(dinoSessP) return dinoSessP;
+    dinoSessP=(async()=>{
+      if(status) status('Loading on-device image model\u2026');
+      const ort=await import(abs(ORT_MODULE_URL));
+      ort.env.wasm.wasmPaths=abs(ORT_WASM_DIR);
+      ort.env.wasm.numThreads=1;
+      dinoOrt=ort;
+      dinoSess=await ort.InferenceSession.create(abs(DINO_MODEL_URL), {executionProviders:['wasm']});
+      return dinoSess;
+    })();
+    try{ return await dinoSessP; }catch(e){ dinoSessP=null; throw e; }
+  }
+  async function loadDinoRefs(){
+    if(dinoRefs) return dinoRefs;
+    if(dinoRefsP) return dinoRefsP;
+    dinoRefsP=(async()=>{
+      const r=await fetch(DINO_EMB_URL,{cache:'force-cache'});
+      if(!r.ok) throw new Error('no dino embeddings');
+      const j=await r.json();
+      const bin=Uint8Array.from(atob(j.embeddings_f16), c=>c.charCodeAt(0));
+      const view=new DataView(bin.buffer, bin.byteOffset, bin.byteLength);
+      const dim=j.dim, n=j.count, vecs=new Float32Array(n*dim);
+      let o=0;
+      for(let i=0;i<n*dim;i++,o+=2) vecs[i]=view.getFloat16(o,true);
+      dinoRefs={items:j.items, vecs, dim, n};
+      return dinoRefs;
+    })();
+    try{ return await dinoRefsP; }catch(e){ dinoRefsP=null; throw e; }
+  }
+  const DINO_MEAN=[0.485,0.456,0.406], DINO_STD=[0.229,0.224,0.225];
+  function dinoTensorFromCanvas(c){
+    const size=224;
+    const px=c.getContext('2d').getImageData(0,0,size,size).data;
+    const f=new Float32Array(3*size*size);
+    for(let i=0;i<size*size;i++){
+      for(let k=0;k<3;k++) f[k*size*size+i]=(px[i*4+k]/255-DINO_MEAN[k])/DINO_STD[k];
+    }
+    return new dinoOrt.Tensor('float32', f, [1,3,size,size]);
+  }
+  /* view: source rect of the photo. Resize so the shorter side is 224, then centre-crop 224. */
+  function dinoViewCanvas(img, v){
+    const size=224;
+    const c=document.createElement('canvas'); c.width=c.height=size;
+    const ctx=c.getContext('2d');
+    ctx.fillStyle='#fff'; ctx.fillRect(0,0,size,size);
+    const s=size/Math.min(v.sw, v.sh);
+    const dw=v.sw*s, dh=v.sh*s;
+    ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+    ctx.drawImage(img, v.sx, v.sy, v.sw, v.sh, (size-dw)/2, (size-dh)/2, dw, dh);
+    return c;
+  }
+  function dinoViews(img){
+    const W=img.width||img.naturalWidth, H=img.height||img.naturalHeight;
+    const views=[{name:'full', sx:0, sy:0, sw:W, sh:H}];
+    const s=Math.min(W,H);
+    views.push({name:'csq', sx:(W-s)/2, sy:(H-s)/2, sw:s, sh:s});
+    const cw=W*0.7, ch=H*0.7;
+    views.push({name:'c70', sx:(W-cw)/2, sy:(H-ch)/2, sw:cw, sh:ch});
+    return views;
+  }
+  async function dinoEmbedCanvas(c){
+    const out=await dinoSess.run({pixel_values:dinoTensorFromCanvas(c)});
+    const o=out.last_hidden_state.data;
+    const dim=384;
+    const v=new Float32Array(dim);
+    let n=0;
+    for(let i=0;i<dim;i++){ v[i]=o[i]; n+=o[i]*o[i]; }
+    n=Math.sqrt(n)||1;
+    for(let i=0;i<dim;i++) v[i]/=n;
+    return v;
+  }
+  async function visualTypeGuess(file, status){
+    await loadDinoSession(status);
+    const refs=await loadDinoRefs();
+    if(status) status('Comparing the photo with catalogue pictures\u2026');
+    const img=await createImageBitmap(file);
+    const views=dinoViews(img);
+    const typeSum=new Map();
+    const refSum=new Float32Array(refs.n);
+    for(const v of views){
+      const q=await dinoEmbedCanvas(dinoViewCanvas(img, v));
+      const best=new Map();
+      for(let i=0;i<refs.n;i++){
+        let s=0; const off=i*refs.dim;
+        for(let d=0;d<refs.dim;d++) s+=q[d]*refs.vecs[off+d];
+        refSum[i]+=s/views.length;
+        const t=refs.items[i].t||'other';
+        if(!best.has(t) || s>best.get(t)) best.set(t, s);
+      }
+      best.forEach((s,t)=>typeSum.set(t,(typeSum.get(t)||0)+s/views.length));
+    }
+    const types=[...typeSum.entries()].map(([type,score])=>({type,score})).sort((a,b)=>b.score-a.score);
+    const gap=types.length>1?types[0].score-types[1].score:1;
+    // reference images ranked within each type
+    const refsByType=new Map();
+    for(let i=0;i<refs.n;i++){
+      const it=refs.items[i];
+      const t=it.t||'other';
+      if(!refsByType.has(t)) refsByType.set(t,[]);
+      refsByType.get(t).push({i, score:refSum[i], sku:it.sku||null, k:it.k, f:it.f||null});
+    }
+    refsByType.forEach(list=>list.sort((a,b)=>b.score-a.score));
+    const confident=gap>=0.045 && types[0].score>=0.42;
+    return {types, gap, confident, refsByType};
+  }
+  /* catalogue parts belonging to a part type: parts whose typical-part image is that type,
+     plus parts with their own photo whose description says that type */
+  let typeSkus=null;
+  async function loadTypeSkus(){
+    if(typeSkus) return typeSkus;
+    typeSkus=new Map();
+    try{
+      const r=await fetch('embeddings.json',{cache:'force-cache'});
+      const j=await r.json();
+      (j.items||[]).forEach(it=>{
+        if(it.k==='approx' && it.typ){
+          if(!typeSkus.has(it.typ)) typeSkus.set(it.typ,[]);
+          (it.skus||[]).forEach(s=>{ if(IDX.bySku.has(s)) typeSkus.get(it.typ).push(s); });
+        }
+      });
+    }catch(e){}
+    return typeSkus;
+  }
+  const TYPE_LABEL={
+    'ignition coil':'Ignition coil','spark plug':'Spark plug','glow plug':'Glow plug','brake pad':'Brake pad',
+    'brake disc':'Brake disc','brake shoe':'Brake shoe','oil filter':'Oil filter','air filter':'Air filter',
+    'cabin filter':'Cabin filter','fuel filter':'Fuel filter','engine oil':'Engine oil','chemical / additive':'Chemical / additive',
+    'shock absorber':'Shock absorber','strut':'Strut / strut bearing','bearing':'Bearing','other':'Other part'
+  };
+  function typeLabel(t){ if(TYPE_LABEL[t]) return TYPE_LABEL[t]; return String(t||'part').charAt(0).toUpperCase()+String(t).slice(1); }
+
   /* ---------- Similar looking fallback (MobileNet) ---------- */
   async function similarLooking(file){
     if(typeof window.efpSimilarParts!=='function') return [];
@@ -459,6 +602,14 @@
         const s=sku.getAttribute('data-pid-sku');
         closePage();
         if(typeof window.efpOpenPart==='function') window.efpOpenPart(s);
+        return;
+      }
+      const tp=e.target.closest('[data-pid-typepart]');
+      if(tp){
+        closePage();
+        if(window.efpOpenSheet) window.efpOpenSheet('scan-sheet');
+        const inp=document.getElementById('scan-pn');
+        if(inp){ setTimeout(()=>{ try{ inp.focus(); }catch(err){} }, 60); }
         return;
       }
       const cp=e.target.closest('[data-pid-copy]');
@@ -576,9 +727,88 @@
     `);
   }
 
+  function typePartButton(type){
+    return `<button type="button" class="pid-type-btn" data-pid-typepart="${esc(type)}">Type the part number</button>`;
+  }
+  function refImageHtml(ref, cls){
+    if(ref.sku) return imgHtml(ref.sku, cls);
+    if(ref.f && ref.k==='approx'){
+      const lab='Approximate \u2013 typical '+(ref.t||'part');
+      return `<figure class="${cls}"><img src="${esc(ref.f)}" alt="${esc(lab)}" data-full="${esc(ref.f)}" loading="lazy"><figcaption><span class="badge approx">${esc(lab)}</span></figcaption></figure>`;
+    }
+    return `<div class="${cls} pid-noimg">No picture</div>`;
+  }
+  /* parts to show for a guessed type: real-photo references of that type ranked by similarity first,
+     then catalogue parts that share the type's typical-part image */
+  async function partsForType(type, refsByType, limit){
+    const out=[]; const seen=new Set();
+    const list=refsByType.get(type)||[];
+    list.forEach(r=>{
+      if(r.sku && IDX.bySku.has(r.sku) && !seen.has(r.sku)){ seen.add(r.sku); out.push({sku:r.sku, score:r.score, real:true}); }
+    });
+    const ts=await loadTypeSkus();
+    (ts.get(type)||[]).forEach(sku=>{
+      if(!seen.has(sku) && IDX.bySku.has(sku)){ seen.add(sku); out.push({sku, score:null, real:false}); }
+    });
+    return out.slice(0, limit||4);
+  }
+  function guessPartCard(p, i){
+    const res=resolveKey(norm(p.sku));
+    if(!res.alts.includes(p.sku) && IDX.bySku.has(p.sku)) res.alts.unshift(p.sku);
+    currentGroups.push({res, score:p.score});
+    const gi=currentGroups.length-1;
+    return candidateCard({res, score:p.score}, gi, 'guess');
+  }
+  async function renderTypeGuess(file, meta, g){
+    const top=g.types[0];
+    const others=g.types.slice(1,3);
+    currentGroups=[]; currentMeta=meta;
+    let html='';
+    if(g.confident){
+      const parts=await partsForType(top.type, g.refsByType, 4);
+      const cards=parts.map((p,i)=>guessPartCard(p,i)).join('');
+      html=`
+        <p class="pid-method pid-similar">Guess from the photo</p>
+        <p class="pid-guess-type">Likely part type: <b>${esc(typeLabel(top.type))}</b></p>
+        <p class="pid-note">No barcode or part number could be read. This part type is a guess from how the photo looks, and the parts below are catalogue ${esc(typeLabel(top.type).toLowerCase())} parts \u2014 not a confirmed match. Confirm by part number.</p>
+        ${typePartButton(top.type)}
+        <section class="pid-sec pid-type-sec"><h3>${esc(typeLabel(top.type))} parts in the catalogue <small>guess</small></h3>
+          <ul class="pid-cands">${cards}</ul></section>
+        ${others.length?`<details class="pid-other-types"><summary>Other possible part types</summary><ul>${others.map(o=>`<li>${esc(typeLabel(o.type))}</li>`).join('')}</ul></details>`:''}
+      `;
+    }else{
+      const cand=g.types.slice(0,3);
+      const secs=[];
+      for(const c of cand){
+        const parts=await partsForType(c.type, g.refsByType, 3);
+        const cards=parts.map((p,i)=>guessPartCard(p,i)).join('');
+        secs.push(`<section class="pid-sec pid-type-sec"><h3>Possible: ${esc(typeLabel(c.type))} <small>guess</small></h3><ul class="pid-cands">${cards}</ul></section>`);
+      }
+      html=`
+        <p class="pid-method pid-similar">Guess from the photo</p>
+        <p class="pid-guess-type">Could not tell the part type confidently.</p>
+        <p class="pid-note">No barcode or part number could be read. The photo could be one of these part types \u2014 these are guesses, not matches. Type the part number to find the exact part.</p>
+        ${typePartButton('')}
+        ${secs.join('')}
+      `;
+    }
+    setBody(html + photoHtml(meta));
+  }
   async function renderSimilar(file, meta){
     openPage();
-    setBody(`${statusHtml('Looking for similar looking parts\u2026')}${photoHtml(meta)}`);
+    const status=t=>setBody(`${statusHtml(t)}${photoHtml(meta)}`);
+    status('Looking at the photo\u2026');
+    try{
+      const g=await visualTypeGuess(file, status);
+      window.__pidLastVisual=g;
+      meta.method='guess';
+      await renderTypeGuess(file, meta, g);
+      return;
+    }catch(err){
+      console.warn('visual type guess', err);
+    }
+    // fallback: previous MobileNet "similar looking" list
+    status('Looking for similar looking parts\u2026');
     const sims=await similarLooking(file);
     const groups=sims.map(s=>{
       const res=resolveKey(norm(s.sku));
@@ -586,13 +816,14 @@
       return {score:s.score, res};
     });
     if(!groups.length){
-      setBody(`<p class="pid-method">No match found</p><p class="pid-empty">No barcode, readable part number or similar looking part was found. Try a sharper photo of the label, or type the number in Scan.</p>${photoHtml(meta)}`);
+      setBody(`<p class="pid-method">No match found</p><p class="pid-empty">No barcode, readable part number or similar looking part was found. Try a sharper photo of the label, or type the number in Scan.</p>${typePartButton('')}${photoHtml(meta)}`);
       return;
     }
     currentGroups=groups; currentMeta=meta;
     setBody(`
       <p class="pid-method pid-similar">Similar looking</p>
       <p class="pid-note">No barcode or part number could be read. These parts only look similar \u2014 confirm by part number.</p>
+      ${typePartButton('')}
       <ul class="pid-cands">${groups.map((g,i)=>candidateCard(g,i,'similar')).join('')}</ul>
       ${photoHtml(meta)}
     `);
@@ -729,6 +960,12 @@
 .pid-model ul{margin:0;padding:0 12px 10px 26px}
 .pid-model li{margin:3px 0;font-size:13px}
 .pid-note{font-size:12px;color:var(--mu,#6b7380);margin:8px 0 0}
+.pid-guess-type{margin:0 0 6px;font-size:17px}
+.pid-type-btn{display:inline-block;margin:10px 0 12px;padding:10px 16px;border-radius:10px;border:0;background:#0A5BD3;color:#fff;font:700 15px inherit;cursor:pointer}
+.pid-type-sec{margin-top:4px}
+.pid-other-types{margin:4px 0 12px;font-size:13px;color:var(--mu,#6b7380)}
+.pid-other-types summary{cursor:pointer;font-weight:700}
+.pid-other-types ul{margin:6px 0 0 18px;padding:0}
 `;
     document.head.appendChild(s);
   }
