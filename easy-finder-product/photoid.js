@@ -740,15 +740,87 @@
   }
   /* parts to show for a guessed type: real-photo references of that type ranked by similarity first,
      then catalogue parts that share the type's typical-part image */
+  /* efp-v42: keep only listed parts whose description matches the guessed part type.
+     include = words that must appear; exclude = words that mean a different part (gasket, seal, sensor...).
+     Types without a rule are left as they are. */
+  const TYPE_DESC_RULES={
+    'spark plug':[/SPARK PLUG|IRIDIUM|PLATINUM|\bPLUG\b/, /GASKET|TUBE|COIL|SEAL|WIRE|CABLE/],
+    'ignition coil':[/IGNITION COIL|COIL ASSY|COIL IGN|\bIGNITION\b/, /CABLE|WIRE|SWITCH|LOCK|SENSOR|MODULE/],
+    'glow plug':[/GLOW PLUG|\bGLOW\b/, /RELAY|AID|CLEANER|DISMANT/],
+    'brake pad':[/BRAKE PAD|PAD KIT|PAD SET|DISC PAD|DISK PAD|BREAK PAD/, /WEAR SENSOR/],
+    'brake disc':[/BRAKE DISC|BRAKE ROTOR|\bROTOR\b/, /CALIPER|PAD|SHOE/],
+    'brake drum':[/BRAKE DRUM|\bDRUM\b/, /LINING/],
+    'brake shoe':[/BRAKE SHOE|\bSHOE\b/, /SPRING/],
+    'oil filter':[/OIL FILTER/, /^(?!.*OIL FILTER (WITH|W\/|KIT)).*(GASKET|SEAL|HOUSING)|GASKET FOR|TRANSMISSION|WRENCH/],
+    'air filter':[/AIR FILTER|AIR CLEANER/, /CABIN|CAB AIR|POLLEN|HOUSING|GASKET/],
+    'cabin filter':[/CABIN|CAB AIR|POLLEN/, null],
+    'fuel filter':[/FUEL FILTER|FILTER,? ?FUEL/, /LINE|GAGE|GAUGE|DELIVERY|FEED|HOSE|PUMP|SENDER/],
+    'engine oil':[/ENGINE OIL|MOTOR OIL|MOTOR ?BIKE.*\d+W|\d+W-?\d+/, /GEAR OIL|FORK OIL|FOAM FILTER|FILTER OIL|TRANSMISSION|ATF/],
+    'bearing':[/BEARING/, null],
+    'wheel hub / bearing hub':[/HUB/, /SEAL/],
+    'shock absorber':[/SHOCK|ABSORBER/, /CABIN/],
+    'strut':[/STRUT/, null],
+    'coil spring':[/COIL SPRING/, /INSULATOR|RUBBER|SUPPORT|SEAT/],
+    'timing belt':[/TIMING BELT/, /PULLEY|TENSIONER|COVER|IDLER/],
+    'serpentine / v-ribbed belt':[/FAN BELT|V-RIBBED|RIBBED|V.?BELT|DRIVE BELT|\bBELT\b/, /TENSIONER|PULLEY|TIMING/],
+    'belt tensioner':[/TENSIONER/, null],
+    'timing chain / kit':[/TIMING CHAIN/, /COVER|SEAL|GUIDE/],
+    'alternator':[/ALTERNATOR/, /BRUSH|REGULATOR|BELT|PULLEY/],
+    'starter':[/STARTER/, /BUSHING|RELAY|SOLENOID/],
+    'radiator':[/\bRADIATOR\b/, /HOSE|FAN|GRILLE|CAP|SUPPORT|MOUNT|EXPANSION|RESERVOIR|CORE/],
+    'radiator cap':[/RADIATOR CAP/, null],
+    'thermostat':[/THERMOSTAT/, /GASKET|HOUSING/],
+    'fuel pump':[/FUEL PUMP/, /GASKET|RESISTER|RESISTOR|RELAY|FILTER/],
+    'fuel injector':[/INJECTOR/, /CLEANER|SEAL|O-RING/],
+    'piston':[/PISTON/, /RING|PIN|MOUNTING|INSULATOR/],
+    'engine valve':[/VALVE/, /SEAL|STEM|COVER|SEAT/],
+    'head gasket':[/HEAD GASKET|GASKET,? ?HEAD|CYL.*HEAD/, null],
+    'full gasket set':[/GASKET/, /STEERING/],
+    'gasket / seal':[/GASKET|SEAL/, null],
+    'wiper blade':[/WIPER|FLAT|U-HOOK|BLADE/, null],
+    'horn':[/HORN/, /WASHER/],
+    'battery':[/BATTERY/, /CLAMP|TERMINAL|CABLE/],
+    'bulb (other)':[/BULB|LAMP/, /COVER|DOOR|WINDOW|CABLE|SUPPORT|PANEL/],
+    'bulb h11 / hb':[/BULB|LAMP/, null],
+    'bulb h7':[/BULB|LAMP/, null],
+    'ball joint':[/BALL JOINT/, null],
+    'tie rod':[/TIE.?ROD|DRAG LINK/, null],
+    'control arm':[/CONTROL ARM|TRACK CONTROL|\bARM\b/, /^(BEARING|BUSH|BUSHING)|STABILIZER/],
+    'bushing':[/BUSH/, null],
+    'clutch (other)':[/CLUTCH/, /FAN|SYNCHRON/],
+    'clutch':[/CLUTCH/, /OIL|FLUID|FAN/],
+    'oil pump':[/OIL PUMP/, /SPRING|VALVE/],
+    'oil cooler':[/OIL COOLER/, /GASKET|SEAL|HOSE|PIPE/],
+    'turbocharger':[/TURBOCHARGER/, /RELAY|LINER|KIT|COUPLING/],
+    'exhaust part':[/EXHAUST|SILENCER|MUFFLER/, /SPRING/],
+    'cv joint / axle':[/CV JOINT|DRIVE ?SHAFT|AXLE|BOOT|BELLOW/, /BEARING|SEAL|SUPPORT|NUT|BOLT|WASHER|GREASE/],
+    'camshaft / crankshaft':[/CAMSHAFT|CRANKSHAFT/, /SEAL|SENSOR|PULLEY|METAL/],
+    'atf / transmission fluid':[/ATF|TRANSMISSION|GEAR OIL/, null],
+    'transmission / gearbox part':[/TRANSMISSION|GEARBOX|GEAR|SYNCHRO/, /SEAL|MOUNT/]
+  };
+  function skuDescText(sku){
+    const r=IDX && IDX.bySku.get(sku);
+    return String(r ? (r._desc||r[1]||'') : '').toUpperCase().replace(/\s+/g,' ');
+  }
+  function descMatchesType(type, sku){
+    const rule=TYPE_DESC_RULES[String(type||'').toLowerCase()];
+    if(!rule) return true;
+    const d=skuDescText(sku);
+    if(!d) return true;
+    if(rule[0] && !rule[0].test(d)) return false;
+    if(rule[1] && rule[1].test(d)) return false;
+    return true;
+  }
   async function partsForType(type, refsByType, limit){
     const out=[]; const seen=new Set();
     const list=refsByType.get(type)||[];
     list.forEach(r=>{
-      if(r.sku && IDX.bySku.has(r.sku) && !seen.has(r.sku)){ seen.add(r.sku); out.push({sku:r.sku, score:r.score, real:true}); }
+      if(r.sku && IDX.bySku.has(r.sku) && !seen.has(r.sku) && descMatchesType(type, r.sku)){ seen.add(r.sku); out.push({sku:r.sku, score:r.score, real:true}); }
     });
     const ts=await loadTypeSkus();
-    (ts.get(type)||[]).forEach(sku=>{
-      if(!seen.has(sku) && IDX.bySku.has(sku)){ seen.add(sku); out.push({sku, score:null, real:false}); }
+    const typeList=(ts.get(type)||[]).concat(String(type).toLowerCase()==='clutch'?(ts.get('clutch (other)')||[]):[]);
+    typeList.forEach(sku=>{
+      if(!seen.has(sku) && IDX.bySku.has(sku) && descMatchesType(type, sku)){ seen.add(sku); out.push({sku, score:null, real:false}); }
     });
     return out.slice(0, limit||4);
   }
@@ -772,7 +844,7 @@
         <p class="pid-guess-type">Likely part type: <b>${esc(typeLabel(top.type))}</b></p>
         <p class="pid-note">No barcode or part number could be read. This part type is a guess from how the photo looks, and the parts below are catalogue ${esc(typeLabel(top.type).toLowerCase())} parts \u2014 not a confirmed match. Confirm by part number.</p>
         ${typePartButton(top.type)}
-        <section class="pid-sec pid-type-sec"><h3>${esc(typeLabel(top.type))} parts in the catalogue <small>guess</small></h3>
+        <section class="pid-sec pid-type-sec"><h3>${esc(typeLabel(top.type))} parts in the catalogue</h3>
           <ul class="pid-cands">${cards}</ul></section>
         ${others.length?`<details class="pid-other-types"><summary>Other possible part types</summary><ul>${others.map(o=>`<li>${esc(typeLabel(o.type))}</li>`).join('')}</ul></details>`:''}
       `;
@@ -782,7 +854,7 @@
       for(const c of cand){
         const parts=await partsForType(c.type, g.refsByType, 3);
         const cards=parts.map((p,i)=>guessPartCard(p,i)).join('');
-        secs.push(`<section class="pid-sec pid-type-sec"><h3>Possible: ${esc(typeLabel(c.type))} <small>guess</small></h3><ul class="pid-cands">${cards}</ul></section>`);
+        secs.push(`<section class="pid-sec pid-type-sec"><h3>Possible: ${esc(typeLabel(c.type))}</h3><ul class="pid-cands">${cards}</ul></section>`);
       }
       html=`
         <p class="pid-method pid-similar">Guess from the photo</p>
