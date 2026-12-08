@@ -237,13 +237,16 @@
   background:var(--cu);color:#fff;border-radius:6px;padding:1px 6px;margin-right:4px}
 .badge.own{background:#1a7f4e}
 .badge.approx{background:#8a6a00}
-.gallery{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.gallery figure{margin:0;width:110px}
-.gallery img{width:110px;height:110px;object-fit:contain;object-position:center;padding:8px;box-sizing:border-box;border-radius:10px;border:1px solid var(--bd);cursor:zoom-in;background:#f7f7f7}
-.gallery figcaption{font-size:10px;color:var(--mu);margin-top:3px}
-#lb{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.gallery{display:flex;flex-direction:column;gap:12px;margin:8px 0}
+.gallery figure{margin:0;width:100%}
+.gallery img{display:block;width:auto;max-width:100%;height:auto;max-height:min(56vh,520px);margin:0 auto;object-fit:contain;object-position:center;padding:10px;box-sizing:border-box;border-radius:12px;border:1px solid var(--bd);cursor:zoom-in;background:#fff}
+.gallery figcaption{font-size:10px;color:var(--mu);margin-top:5px}
+.gallery .gal-hint{display:block;font-size:11px;color:var(--mu);margin-top:2px}
+#lb{position:fixed;inset:0;background:#000;display:none;align-items:center;justify-content:center;z-index:60;padding:0;overflow:hidden;touch-action:none;overscroll-behavior:contain}
 #lb.open{display:flex}
-#lb img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;padding:8px;box-sizing:border-box;border-radius:12px;box-shadow:0 12px 40px #000}
+#lb img{max-width:100vw;max-height:100vh;width:auto;height:auto;object-fit:contain;background:#fff;padding:0;box-sizing:border-box;border-radius:0;box-shadow:none;transform-origin:center center;will-change:transform;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+#lb .lb-x{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#111;font-size:24px;line-height:44px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#lb .lb-tip{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));text-align:center;color:#fff;font-size:12px;opacity:.8;pointer-events:none}
 .modal-back{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:18;padding:16px}
 .modal-back.open{display:flex}
 .modal{background:var(--card);color:var(--tx);border-radius:16px;padding:18px;max-width:360px;width:100%;box-shadow:var(--shadow);border:1px solid var(--bd)}
@@ -315,9 +318,10 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     }
   }
   if(!$('lb')){
-    const lb=document.createElement('div'); lb.id='lb'; lb.innerHTML='<img alt="">';
-    lb.onclick=()=>lb.classList.remove('open');
+    const lb=document.createElement('div'); lb.id='lb'; lb.setAttribute('role','dialog'); lb.setAttribute('aria-label','Full-screen product image');
+    lb.innerHTML='<img alt=""><button type="button" class="lb-x" aria-label="Close">\u00d7</button><div class="lb-tip">Pinch or double-tap to zoom \u00b7 tap to close</div>';
     document.body.appendChild(lb);
+    bindLightbox(lb);
   }
   if(!$('efp-modal')){
     const mb=document.createElement('div'); mb.className='modal-back'; mb.id='efp-modal';
@@ -335,8 +339,85 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'), 1800);
   }
   window.efpToast=toast;
+  /* Full-screen viewer: whole image always visible (contain), pinch / double-tap zoom, drag to pan. */
+  const lbState={scale:1, x:0, y:0};
+  function lbApply(){
+    const img=$('lb') && $('lb').querySelector('img'); if(!img) return;
+    img.style.transform=`translate(${lbState.x}px, ${lbState.y}px) scale(${lbState.scale})`;
+  }
+  function lbReset(){ lbState.scale=1; lbState.x=0; lbState.y=0; lbApply(); }
+  function lbClampPan(){
+    const img=$('lb').querySelector('img');
+    const w=img.offsetWidth*lbState.scale, h=img.offsetHeight*lbState.scale;
+    const mx=Math.max(0,(w-window.innerWidth)/2)+40, my=Math.max(0,(h-window.innerHeight)/2)+40;
+    lbState.x=Math.max(-mx, Math.min(mx, lbState.x));
+    lbState.y=Math.max(-my, Math.min(my, lbState.y));
+  }
+  function closeLightbox(){ const lb=$('lb'); if(lb) lb.classList.remove('open'); lbReset(); }
+  function bindLightbox(lb){
+    const img=lb.querySelector('img');
+    const pts=new Map();
+    let pinch=null, drag=null, moved=false, lastTap=0;
+    const dist=(a,b)=>Math.hypot(a.x-b.x, a.y-b.y);
+    lb.addEventListener('pointerdown', e=>{
+      if(e.target.closest('.lb-x')) return;
+      lb.setPointerCapture && lb.setPointerCapture(e.pointerId);
+      pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+      moved=false;
+      if(pts.size===2){
+        const [a,b]=[...pts.values()];
+        pinch={d:dist(a,b), scale:lbState.scale};
+        drag=null;
+      }else if(pts.size===1){
+        drag={x:e.clientX, y:e.clientY, ox:lbState.x, oy:lbState.y};
+      }
+    });
+    lb.addEventListener('pointermove', e=>{
+      if(!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+      if(pinch && pts.size>=2){
+        const [a,b]=[...pts.values()];
+        const d=dist(a,b);
+        if(pinch.d>0){ lbState.scale=Math.max(1, Math.min(6, pinch.scale*d/pinch.d)); moved=true; lbClampPan(); lbApply(); }
+      }else if(drag && pts.size===1){
+        const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+        if(Math.hypot(dx,dy)>6) moved=true;
+        if(lbState.scale>1){ lbState.x=drag.ox+dx; lbState.y=drag.oy+dy; lbClampPan(); lbApply(); }
+      }
+    });
+    const end=e=>{
+      if(!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      if(pts.size<2) pinch=null;
+      if(pts.size===0){
+        const wasDrag=drag; drag=null;
+        if(e.type==='pointercancel') return;
+        if(moved) return;
+        if(e.target.closest('.lb-x')){ closeLightbox(); return; }
+        const now=Date.now();
+        if(now-lastTap<320){
+          lastTap=0;
+          if(lbState.scale>1) lbReset(); else { lbState.scale=2.5; lbApply(); }
+          return;
+        }
+        lastTap=now;
+        setTimeout(()=>{ if(lastTap===now){ lastTap=0; closeLightbox(); } }, 330);
+      }
+    };
+    lb.addEventListener('pointerup', end);
+    lb.addEventListener('pointercancel', end);
+    lb.addEventListener('wheel', e=>{
+      e.preventDefault();
+      lbState.scale=Math.max(1, Math.min(6, lbState.scale*(e.deltaY<0?1.15:0.87)));
+      if(lbState.scale===1){ lbState.x=0; lbState.y=0; }
+      lbClampPan(); lbApply();
+    }, {passive:false});
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape' && lb.classList.contains('open')) closeLightbox(); });
+  }
+  window.efpOpenLightbox=(src)=>openLightbox(src);
   function openLightbox(src){
     const lb=$('lb'); const img=lb.querySelector('img');
+    lbReset();
     img.src=src; lb.classList.add('open');
   }
   function closeModal(){ $('efp-modal').classList.remove('open'); }
@@ -517,11 +598,12 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     const gal=imgs.length? `<div class="k">Pictures</div><div class="gallery">${imgs.map(im=>`
       <figure>
         <img src="${esc(im.f)}" alt="${esc(kindLabel(im))}" data-full="${esc(im.f)}">
-        <figcaption><span class="badge ${im.own?'own':''}">${esc(kindLabel(im))}</span>${im.own&&ownerOn?`<button type="button" class="del-own" data-del="${esc(im.id)}">Remove</button>`:''}</figcaption>
+        <figcaption><span class="badge ${im.own?'own':''}">${esc(kindLabel(im))}</span> <span class="gal-hint" style="display:inline">Tap image for full screen</span>${im.own&&ownerOn?`<button type="button" class="del-own" data-del="${esc(im.id)}">Remove</button>`:''}</figcaption>
       </figure>`).join('')}</div>`:`<div class="k">Pictures</div><p class="k" style="margin:4px 0 0">No picture on file for this part.</p>`;
     const add=ownerOn?`<div class="add-photo"><button type="button" id="take-photo-btn">Take photo</button><button type="button" class="ghost" id="gallery-photo-btn">Choose from gallery</button></div>`:'';
     $('det').innerHTML=`<button class="ghost" onclick="document.getElementById('det').classList.remove('open')" style="float:right">\u2715</button>
       <h2>${esc(r._sku)}</h2>
+      ${imgs.length?gal:''}
       ${priceDetail(r)}
       <div class="k">Availability</div>${availHtml(r)}
       <div class="cart-add-wrap">${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}</div>
@@ -531,7 +613,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
       <div class="k">UoM</div>${esc(r._uom)||'\u2014'}
       ${efpDiagramLink(r)}
       <div class="k">Cross ref</div>${(r._xrefs&&r._xrefs.length)?r._xrefs.map(x=>`<button type="button" class="xchip" data-copy="${esc(x)}">${esc(x)}</button>`).join(' '):'\u2014'}
-      ${gal}${add}
+      ${imgs.length?'':gal}${add}
       <div class="k">Application (from description)</div>${appText(r).join('<br>')||'\u2014'}
       <div class="k">Year in description</div>${(r._years||[]).map(([a,b])=>yrLab(a,b)).join(', ')||'\u2014'}
       <div class="k">Engine in description</div>${r._eng.join(', ')||'\u2014'}
@@ -1640,6 +1722,25 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
   }
 
   /* efp-v16-landing */
+  /* Photo identification fallback: ranked visually similar catalogue parts (no UI change). */
+  window.efpSimilarParts=async function(file, limit){
+    await loadModel();
+    const catE=await loadCatalogEmb().catch(()=>({meta:{items:[]},vecs:[]}));
+    const img=await createImageBitmap(file);
+    const q=await embedImage(img);
+    const best=new Map();
+    (catE.meta.items||[]).forEach((it,i)=>{
+      if(!it) return;
+      const score=cosine(q, catE.vecs[i]);
+      const skus=it.sku?[it.sku]:(it.skus||[]).slice(0,2);
+      skus.forEach(sku=>{
+        if(!bySku[sku]) return;
+        const prev=best.get(sku);
+        if(prev==null || score>prev) best.set(sku, score);
+      });
+    });
+    return [...best.entries()].sort((a,b)=>b[1]-a[1]).slice(0, limit||6).map(([sku,score])=>({sku, score}));
+  };
   window.efpRunImageSearch = runImageSearch;
   window.efpOpenMyPhotos = openMyPhotos;
   if(window.efpVin){ /* efp-v28 exact-vehicle flow already installed */ }

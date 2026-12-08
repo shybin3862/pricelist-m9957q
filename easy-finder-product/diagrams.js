@@ -89,7 +89,7 @@ window.EFP_DIAGRAMS=[
 #diag-sheet .diag-name{font-size:13px;flex:1}
 #diag-sheet .diag-x{border:0;background:transparent;color:#fff;font-size:20px;line-height:1;padding:0 4px}
 #diag-sheet .diag-item{display:flex;gap:8px;align-items:flex-start;padding:8px 12px;border-top:1px solid var(--bd);cursor:pointer}
-#diag-sheet .diag-item img{width:48px;height:48px;object-fit:cover;border-radius:6px;background:var(--hl,#eee)}
+#diag-sheet .diag-item img{width:56px;height:56px;object-fit:contain;object-position:center;padding:3px;box-sizing:border-box;border-radius:6px;background:#f7f7f7;flex-shrink:0}
 #diag-sheet .home-lead{padding:0 12px}
 .diag-leg{font-size:12px;color:var(--mu);margin:6px 0 0}
 .diag-hot.is-empty .balloon{fill:#f3f3f3;stroke:#bdbdbd}

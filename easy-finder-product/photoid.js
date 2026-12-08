@@ -1,0 +1,736 @@
+/* efp-v39: photo identification — barcode, then on-device OCR (bundled Tesseract), fuzzy match on real catalogue numbers.
+   MobileNet visual similarity is only a fallback labelled "Similar looking". Real data only: nothing is invented. */
+(function(){
+  'use strict';
+  const norm=s=>String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const CONF=[
+    {'0':'OQD','O':'0QD','Q':'0O','D':'0O'},
+    {'1':'IL','I':'1L','L':'1I'},
+    {'5':'S','S':'5'},
+    {'8':'B','B':'8'},
+    {'2':'Z','Z':'2'},
+    {'6':'G','G':'6'}
+  ];
+  function variants1(n){
+    const out=new Set();
+    for(let i=0;i<n.length;i++){
+      for(const m of CONF){
+        const rep=m[n[i]];
+        if(rep) for(const c of rep) out.add(n.slice(0,i)+c+n.slice(i+1));
+      }
+    }
+    return out;
+  }
+
+  /* ---------- Index ---------- */
+  let IDX=null, idxPromise=null;
+  const PN_TOKEN=/^[A-Z0-9][A-Z0-9\-.\/]*[A-Z0-9]$/;
+  function tokensOf(v){
+    const out=[];
+    String(v||'').split(/[\s,;\/]+/).forEach(t=>{
+      t=t.trim().replace(/^[(\[]+|[)\]]+$/g,'');
+      if(!t || !PN_TOKEN.test(t.toUpperCase())) return;
+      if(!/\d/.test(t)) return;
+      if(norm(t).length<5) return;
+      out.push(t);
+    });
+    return out;
+  }
+  async function loadFinder(){
+    try{
+      const r=await fetch('finder-data.json',{cache:'force-cache'});
+      if(!r.ok) return [];
+      const d=await r.json();
+      return d.records||[];
+    }catch(e){ return []; }
+  }
+  function buildIndex(finderRecs){
+    const RAW=window.RAW||{};
+    const rows=RAW.rows||[];
+    const brands=RAW.brands||[];
+    const xrefs=RAW.xrefs||{};
+    const bySku=new Map();
+    rows.forEach(r=>bySku.set(r._sku||r[0], r));
+    const brandOf=r=>{
+      let b=r._brand!=null?r._brand:(brands[r[2]]||'');
+      if(/^new\s*east$/i.test(b)) b='';
+      if(String(b).toUpperCase()==='UNIDENTIFIED') b='';
+      return b;
+    };
+    const skuByNorm=new Map();   // norm -> Set(sku)
+    const oeByNorm=new Map();    // norm -> display OE
+    const oeToSkus=new Map();    // norm OE -> Set(sku)
+    const skuToOe=new Map();     // sku -> [{n, disp}]
+    const add=(map,k,v)=>{ if(!map.has(k)) map.set(k,new Set()); map.get(k).add(v); };
+    rows.forEach(r=>{
+      const sku=r._sku||r[0];
+      const n=norm(sku);
+      if(n.length>=3) add(skuByNorm, n, sku);
+      // brand/size suffix form: 13718518111-HEN -> also index 13718518111
+      const m=String(sku).match(/^(.+)-([A-Z]{2,4}|\d{3}|STD)$/i);
+      if(m){
+        const b=norm(m[1]);
+        if(b.length>=5 && /\d/.test(b)) add(skuByNorm, b, sku);
+      }
+    });
+    Object.keys(xrefs).forEach(sku=>{
+      (xrefs[sku]||[]).forEach(v=>{
+        tokensOf(v).forEach(t=>{
+          const n=norm(t);
+          if(!oeByNorm.has(n)) oeByNorm.set(n, t);
+          add(oeToSkus, n, sku);
+          if(!skuToOe.has(sku)) skuToOe.set(sku, []);
+          if(!skuToOe.get(sku).some(o=>o.n===n)) skuToOe.get(sku).push({n, disp:t});
+        });
+      });
+    });
+    // finder records (application text + OE list)
+    const finderByOe=new Map();
+    const makesByLower=new Map();
+    (RAW.makes||[]).forEach(m=>makesByLower.set(String(m).toLowerCase(), m));
+    finderRecs.forEach(rec=>{
+      (rec.oe||[]).forEach(o=>{
+        tokensOf(o).forEach(t=>{
+          const n=norm(t);
+          if(!oeByNorm.has(n)) oeByNorm.set(n, t);
+          if(!finderByOe.has(n)) finderByOe.set(n, []);
+          finderByOe.get(n).push(rec);
+        });
+      });
+    });
+    // models per make (from catalogue applications) for grouping finder application text
+    const modelsByMake=new Map();
+    rows.forEach(r=>(r._apps||[]).forEach(a=>{
+      if(a.model){ if(!modelsByMake.has(a.make)) modelsByMake.set(a.make,new Set()); modelsByMake.get(a.make).add(a.model); }
+    }));
+    const allKeys=new Set([...skuByNorm.keys(), ...oeByNorm.keys()]);
+    const byLen=new Map();
+    allKeys.forEach(k=>{ const L=k.length; if(!byLen.has(L)) byLen.set(L,[]); byLen.get(L).push(k); });
+    return {rows, bySku, brandOf, skuByNorm, oeByNorm, oeToSkus, skuToOe, finderByOe, modelsByMake, allKeys, byLen, makesByLower};
+  }
+  function ensureIndex(){
+    if(IDX) return Promise.resolve(IDX);
+    if(idxPromise) return idxPromise;
+    idxPromise=(async()=>{
+      if(!(window.RAW&&RAW.rows&&RAW.rows.length)){
+        await new Promise(res=>{
+          const t=setTimeout(res,15000);
+          document.addEventListener('efp-data-ready',()=>{clearTimeout(t);res();},{once:true});
+        });
+      }
+      const fr=await loadFinder();
+      IDX=buildIndex(fr);
+      return IDX;
+    })();
+    return idxPromise;
+  }
+
+  /* ---------- Resolve a catalogue key to OEM numbers + alternatives ---------- */
+  function resolveKey(n){
+    const I=IDX;
+    const oem=new Map();   // norm -> display
+    const alts=new Set();  // catalogue skus
+    const finder=new Set();
+    const directSkus=[...(I.skuByNorm.get(n)||[])];
+    const isOe=I.oeByNorm.has(n);
+    // 1. OEM numbers
+    if(isOe) oem.set(n, I.oeByNorm.get(n));
+    directSkus.forEach(s=>{
+      (I.skuToOe.get(s)||[]).forEach(o=>{ if(!oem.has(o.n)) oem.set(o.n, o.disp); });
+      const m=String(s).match(/^(.+)-OE$/i);
+      if(m && norm(m[1]).length>=5){ const bn=norm(m[1]); if(!oem.has(bn)) oem.set(bn, m[1]); }
+    });
+    // 2. Aftermarket alternatives: directly matched catalogue items + catalogue items listing the identified OEM number
+    directSkus.forEach(s=>alts.add(s));
+    (I.oeToSkus.get(n)||[]).forEach(s=>alts.add(s));
+    if(!isOe){
+      // matched an aftermarket item: also items sharing its listed OEM numbers
+      oem.forEach((d,on)=>{ (I.oeToSkus.get(on)||[]).forEach(s=>alts.add(s)); });
+    }
+    // 3. Finder records (application text) for the identified number and the OEM numbers
+    (I.finderByOe.get(n)||[]).forEach(r=>finder.add(r));
+    oem.forEach((d,on)=>{ (I.finderByOe.get(on)||[]).forEach(r=>finder.add(r)); });
+    directSkus.forEach(s=>{ (I.finderByOe.get(norm(s))||[]).forEach(r=>finder.add(r)); });
+    // identified OEM first
+    const oemArr=[...oem.entries()];
+    oemArr.sort((a,b)=>(b[0]===n)-(a[0]===n));
+    return {key:n, oem:new Map(oemArr), alts:[...alts], finder:[...finder]};
+  }
+  function signature(res){
+    return [...res.alts].sort().join('|')+'#'+[...res.oem.keys()].sort().join('|')+'#'+res.finder.map(r=>r.id).sort().join('|');
+  }
+
+  /* ---------- Matching OCR text ---------- */
+  function lev(a,b,max){
+    if(Math.abs(a.length-b.length)>max) return max+1;
+    let prev=new Array(b.length+1);
+    for(let j=0;j<=b.length;j++) prev[j]=j;
+    for(let i=1;i<=a.length;i++){
+      const cur=[i];
+      let rowMin=i;
+      for(let j=1;j<=b.length;j++){
+        const c=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a[i-1]===b[j-1]?0:1));
+        cur.push(c); if(c<rowMin) rowMin=c;
+      }
+      if(rowMin>max) return max+1;
+      prev=cur;
+    }
+    return prev[b.length];
+  }
+  function textCandidates(text){
+    const lines=String(text||'').toUpperCase().split(/\n+/);
+    const grams=new Set();
+    const addG=g=>{ const n=norm(g); if(n.length>=5 && n.length<=22 && /\d/.test(n)) grams.add(n); };
+    lines.forEach(line=>{
+      const toks=line.split(/\s+/).filter(Boolean);
+      for(let i=0;i<toks.length;i++){
+        addG(toks[i]);
+        if(i+1<toks.length) addG(toks[i]+toks[i+1]);
+        if(i+2<toks.length) addG(toks[i]+toks[i+1]+toks[i+2]);
+      }
+      // pieces separated by punctuation other than - . /
+      line.split(/[^A-Z0-9\-.\/]+/).forEach(addG);
+    });
+    return [...grams];
+  }
+  function matchText(text){
+    const I=IDX;
+    const grams=textCandidates(text);
+    const found=new Map(); // key -> {score, how, gram}
+    const note=(k,score,how,gram)=>{
+      const prev=found.get(k);
+      if(!prev || score>prev.score) found.set(k,{score, how, gram});
+    };
+    grams.forEach(g=>{
+      if(I.allKeys.has(g)){ note(g,1,'exact',g); return; }
+      // OCR confusion (O/0, I/1, S/5, B/8, Z/2, G/6) — one or two characters
+      let hit=false;
+      for(const v of variants1(g)){ if(I.allKeys.has(v)){ note(v,0.9,'ocr-confusion',g); hit=true; } }
+      if(hit) return;
+      // a known number printed inside a longer OCR string (e.g. with a prefix)
+      if(g.length>=8){
+        I.allKeys.forEach(k=>{
+          if(k.length>=7 && k.length<g.length && g.includes(k)) note(k, 0.72+0.2*(k.length/g.length), 'contained', g);
+        });
+      }
+      // OCR dropped the end of a number: the read text is the start of a known number -> candidate only
+      if(g.length>=7){
+        for(let L=g.length+1; L<=g.length+4; L++){
+          (I.byLen.get(L)||[]).forEach(k=>{ if(k.startsWith(g)) note(k, 0.66, 'partial', g); });
+        }
+      }
+      // edit distance 1 for longer numbers
+      if(g.length>=7){
+        for(const L of [g.length-1, g.length, g.length+1]){
+          (I.byLen.get(L)||[]).forEach(k=>{
+            if(lev(g,k,1)<=1) note(k, 0.78, 'fuzzy', g);
+          });
+        }
+      }
+    });
+    // group by product signature
+    const groups=new Map();
+    found.forEach((info,k)=>{
+      const res=resolveKey(k);
+      const sig=signature(res);
+      const g=groups.get(sig);
+      if(!g) groups.set(sig,{sig, score:info.score, keys:[{k, ...info}], res});
+      else{ g.keys.push({k, ...info}); if(info.score>g.score) g.score=info.score; }
+    });
+    return [...groups.values()].sort((a,b)=>b.score-a.score || b.keys.length-a.keys.length);
+  }
+  function matchCode(code){
+    const n=norm(code);
+    if(!n) return null;
+    if(IDX.allKeys.has(n)) return {score:1, how:'exact', key:n, res:resolveKey(n)};
+    for(const v of variants1(n)){ if(IDX.allKeys.has(v)) return {score:0.9, how:'ocr-confusion', key:v, res:resolveKey(v)}; }
+    return null;
+  }
+
+  /* ---------- Fitment ---------- */
+  const MAKE_ALIAS={TOY:'Toyota',NIS:'Nissan',HON:'Honda',MIT:'Mitsubishi',MAZ:'Mazda',MAZDA:'Mazda',SUZ:'Suzuki',LEX:'Lexus',LEXUS:'Lexus',HYU:'Hyundai',KIA:'Kia',ISZ:'Isuzu'};
+  function yearLab(a,b){ if(!a&&!b) return ''; return b? a+'\u2013'+b : a+'\u2013'; }
+  function finderMake(rec){
+    let m=String(rec.make||'').trim();
+    if(m){
+      const canon=IDX.makesByLower.get(m.toLowerCase());
+      return canon||m;
+    }
+    const app=String(rec.app||'').trim().split(/\s+/)[0]||'';
+    return MAKE_ALIAS[app.toUpperCase()]||'Other makes';
+  }
+  function finderModels(make, app){
+    const set=IDX.modelsByMake.get(make);
+    if(!set) return [];
+    const U=' '+String(app||'').toUpperCase().replace(/[^A-Z0-9\-\/ ]/g,' ')+' ';
+    const hits=[];
+    [...set].sort((a,b)=>b.length-a.length).forEach(md=>{
+      const M=md.toUpperCase();
+      const re=new RegExp('(^|[^A-Z0-9])'+M.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^A-Z0-9]|$)');
+      if(re.test(U) && !hits.some(h=>h.toUpperCase().includes(M))) hits.push(md);
+    });
+    return hits;
+  }
+  function buildFitment(res){
+    const tree=new Map(); // make -> Map(model -> Set(variant))
+    const add=(make, model, variant)=>{
+      make=make||'Other makes';
+      if(!tree.has(make)) tree.set(make,new Map());
+      const mm=tree.get(make);
+      model=model||'';
+      if(!mm.has(model)) mm.set(model,new Set());
+      if(variant) mm.get(model).add(variant);
+    };
+    const seenRows=new Set();
+    res.alts.forEach(sku=>{
+      const r=IDX.bySku.get(sku);
+      if(!r || seenRows.has(sku)) return;
+      seenRows.add(sku);
+      const apps=r._apps||[];
+      const engs=r._eng||[];
+      const years=(r._years||[]).map(([a,b])=>yearLab(a,b)).filter(Boolean);
+      const variants=[...engs.map(e=>'Engine '+e), ...years];
+      if(!apps.length){
+        if(variants.length) variants.forEach(v=>add('Make not specified','',v));
+        return;
+      }
+      apps.forEach(a=>{
+        if(variants.length) variants.forEach(v=>add(a.make, a.model||'', v));
+        else add(a.make, a.model||'', '');
+      });
+    });
+    res.finder.forEach(rec=>{
+      const app=String(rec.app||'').replace(/\s*\n\s*/g,' ').replace(/\*+/g,'').trim();
+      if(!app && !rec.make) return;
+      const make=finderMake(rec);
+      const models=finderModels(make, app);
+      const pos=rec.pos && /^(FRONT|REAR)$/i.test(rec.pos)? ' · '+rec.pos.toUpperCase() : '';
+      const variant=(app||'')+pos;
+      if(models.length) models.forEach(md=>add(make, md, variant));
+      else add(make, '', variant);
+    });
+    // counts
+    let vehicles=0, variants=0;
+    tree.forEach(mm=>{
+      vehicles+=mm.size;
+      mm.forEach(vs=>{ variants+=vs.size; });
+    });
+    return {tree, makes:tree.size, vehicles, variants};
+  }
+
+  /* ---------- Images ---------- */
+  function imageForSku(sku){
+    const r=IDX.bySku.get(sku);
+    const im=r && r._imgs && r._imgs[0];
+    return im||null;
+  }
+  function imageLabel(im){
+    if(!im) return '';
+    if(im.own) return 'My photo';
+    const k=String(im.k||'photo').toLowerCase();
+    if(k==='approx'||k==='approximate') return 'Approximate \u2013 typical '+(im.typ||'part');
+    if(k==='brand'||k==='brand photo'||im.origin==='manufacturer-catalogue') return 'Brand photo';
+    if(k==='diagram') return 'Diagram';
+    return 'Photo';
+  }
+  function imgHtml(sku, cls){
+    const im=imageForSku(sku);
+    if(!im||!im.f) return `<div class="${cls} pid-noimg">No picture</div>`;
+    return `<figure class="${cls}"><img src="${esc(im.f)}" alt="${esc(imageLabel(im))}" data-full="${esc(im.f)}" loading="lazy"><figcaption><span class="badge ${/approx/i.test(im.k||'')?'approx':''}">${esc(imageLabel(im))}</span></figcaption></figure>`;
+  }
+
+  /* ---------- OCR (lazy, local) ---------- */
+  let ocrWorker=null, ocrLoading=null;
+  function abs(p){ return new URL(p, location.href).href; }
+  function loadScript(src){
+    return new Promise((res,rej)=>{
+      if([...document.scripts].some(s=>s.src===src)){ res(); return; }
+      const s=document.createElement('script'); s.src=src; s.onload=()=>res(); s.onerror=()=>rej(new Error('Could not load '+src));
+      document.head.appendChild(s);
+    });
+  }
+  async function getOcr(onProgress){
+    if(ocrWorker) return ocrWorker;
+    if(ocrLoading) return ocrLoading;
+    ocrLoading=(async()=>{
+      if(!window.Tesseract) await loadScript(abs('vendor/tesseract/tesseract.min.js'));
+      const w=await window.Tesseract.createWorker('eng', 1, {
+        workerPath: abs('vendor/tesseract/worker.min.js'),
+        corePath: abs('vendor/tesseract/tesseract-core-lstm.wasm.js'),
+        langPath: abs('vendor/tesseract'),
+        workerBlobURL: false,
+        gzip: true,
+        logger: m=>{ if(onProgress && m && m.status) onProgress(m); }
+      });
+      try{ await w.setParameters({ tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-./ ' }); }catch(e){}
+      ocrWorker=w;
+      return w;
+    })().catch(err=>{ ocrLoading=null; throw err; });
+    return ocrLoading;
+  }
+  async function fileToImage(file){
+    if(window.createImageBitmap){
+      try{ return await createImageBitmap(file); }catch(e){}
+    }
+    const url=URL.createObjectURL(file);
+    try{
+      return await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; });
+    }finally{ setTimeout(()=>URL.revokeObjectURL(url), 30000); }
+  }
+  function prepCanvas(img, target, mode){
+    const w=img.width||img.naturalWidth, h=img.height||img.naturalHeight;
+    const scale=Math.min(3, Math.max(1, target/Math.max(w,h)));
+    const c=document.createElement('canvas');
+    c.width=Math.round(w*scale); c.height=Math.round(h*scale);
+    const ctx=c.getContext('2d', {willReadFrequently:true});
+    ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    if(mode==='gray' || mode==='thresh'){
+      const d=ctx.getImageData(0,0,c.width,c.height);
+      const px=d.data;
+      let sum=0;
+      for(let i=0;i<px.length;i+=4){
+        const g=0.299*px[i]+0.587*px[i+1]+0.114*px[i+2];
+        px[i]=px[i+1]=px[i+2]=g; sum+=g;
+      }
+      if(mode==='thresh'){
+        const mean=sum/(px.length/4);
+        const th=mean*0.85;
+        for(let i=0;i<px.length;i+=4){ const v=px[i]<th?0:255; px[i]=px[i+1]=px[i+2]=v; }
+      }
+      ctx.putImageData(d,0,0);
+    }
+    return c;
+  }
+  async function runOcr(file, status){
+    const img=await fileToImage(file);
+    status('Loading text reader (first time only)…');
+    const w=await getOcr();
+    const passes=[
+      {target:1600, mode:'gray', psm:'6'},
+      {target:1600, mode:'plain', psm:'11'},
+      {target:2200, mode:'thresh', psm:'6'}
+    ];
+    const texts=[];
+    for(let i=0;i<passes.length;i++){
+      const p=passes[i];
+      status('Reading the label text… ('+(i+1)+'/'+passes.length+')');
+      try{ await w.setParameters({ tessedit_pageseg_mode: p.psm }); }catch(e){}
+      const c=prepCanvas(img, p.target, p.mode);
+      const r=await w.recognize(c);
+      const t=(r && r.data && r.data.text)||'';
+      texts.push(t);
+      const groups=matchText(texts.join('\n'));
+      if(groups.length && groups[0].score>=1) break;
+    }
+    return texts.join('\n');
+  }
+
+  /* ---------- Similar looking fallback (MobileNet) ---------- */
+  async function similarLooking(file){
+    if(typeof window.efpSimilarParts!=='function') return [];
+    try{ return await window.efpSimilarParts(file, 6); }catch(e){ return []; }
+  }
+
+  /* ---------- UI ---------- */
+  function ensureDom(){
+    if(document.getElementById('pid')) return;
+    const el=document.createElement('div');
+    el.id='pid';
+    el.setAttribute('role','dialog');
+    el.setAttribute('aria-modal','true');
+    el.setAttribute('aria-labelledby','pid-title');
+    el.hidden=true;
+    el.innerHTML=`<div class="pid-hd"><button type="button" class="pid-back" id="pid-back" aria-label="Back">\u2039</button><h2 id="pid-title">Photo identification</h2><button type="button" class="pid-x" id="pid-close" aria-label="Close">\u2715</button></div><div class="pid-body" id="pid-body"></div>`;
+    document.body.appendChild(el);
+    el.querySelector('#pid-close').onclick=closePage;
+    el.querySelector('#pid-back').onclick=()=>{
+      if(historyState && historyState.length){ const prev=historyState.pop(); prev(); }
+      else closePage();
+    };
+    el.addEventListener('click', e=>{
+      const full=e.target.closest('img[data-full]');
+    if(full && typeof window.efpOpenLightbox==='function'){ e.stopPropagation(); window.efpOpenLightbox(full.dataset.full); return; }
+    const pick=e.target.closest('[data-pid-pick]');
+      if(pick){ const i=+pick.getAttribute('data-pid-pick'); const g=currentGroups[i]; if(g){ historyState.push(()=>renderCandidates(currentGroups, currentMeta)); renderResult(g.res, {method:currentMeta.method, picked:true, score:g.score}); } return; }
+      const sku=e.target.closest('[data-pid-sku]');
+      if(sku && !e.target.closest('img[data-full]')){
+        const s=sku.getAttribute('data-pid-sku');
+        closePage();
+        if(typeof window.efpOpenPart==='function') window.efpOpenPart(s);
+        return;
+      }
+      const cp=e.target.closest('[data-pid-copy]');
+      if(cp){ const v=cp.getAttribute('data-pid-copy'); try{ navigator.clipboard.writeText(v); }catch(err){} if(window.efpToast) window.efpToast('Copied '+v); }
+    });
+  }
+  let historyState=[];
+  let currentGroups=[], currentMeta={};
+  function openPage(){
+    ensureDom();
+    const el=document.getElementById('pid');
+    el.hidden=false;
+    document.body.classList.add('pid-open');
+    el.querySelector('#pid-body').scrollTop=0;
+  }
+  function closePage(){
+    const el=document.getElementById('pid');
+    if(el) el.hidden=true;
+    document.body.classList.remove('pid-open');
+    historyState=[];
+  }
+  function setBody(html){
+    const b=document.getElementById('pid-body');
+    b.innerHTML=html;
+    b.scrollTop=0;
+  }
+  function photoHtml(meta){
+    if(!meta || !meta.photoUrl) return '';
+    return `<figure class="pid-photo"><img src="${esc(meta.photoUrl)}" alt="Your photo"><figcaption>Your photo</figcaption></figure>`;
+  }
+  function statusHtml(text){
+    return `<div class="pid-status" role="status"><span class="pid-spin" aria-hidden="true"></span>${esc(text)}</div>`;
+  }
+
+  function methodLabel(meta){
+    if(meta.method==='barcode') return 'Matched by barcode';
+    if(meta.method==='ocr') return 'Matched by label text (on-device OCR)';
+    if(meta.method==='similar') return 'Similar looking';
+    return '';
+  }
+
+  function renderResult(res, meta){
+    openPage();
+    const oem=[...res.oem.values()];
+    const altRows=res.alts.map(sku=>{
+      const r=IDX.bySku.get(sku);
+      if(!r) return null;
+      return {sku, brand:IDX.brandOf(r), desc:r._desc||r[1]||''};
+    }).filter(Boolean);
+    // group alternatives by brand
+    altRows.sort((a,b)=>(a.brand||'~').localeCompare(b.brand||'~') || a.sku.localeCompare(b.sku));
+    const heroSku=altRows.length?altRows[0].sku:null;
+    // prefer a sku that has a real (non-approx) image
+    let hero=heroSku;
+    for(const a of altRows){ const im=imageForSku(a.sku); if(im && !/approx/i.test(im.k||'')){ hero=a.sku; break; } }
+    const fit=buildFitment(res);
+    let fitHtml='';
+    if(!fit.tree.size){
+      fitHtml='<p class="pid-empty">Fitment not available</p>';
+    }else{
+      const makes=[...fit.tree.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+      fitHtml=makes.map(([make, mm])=>{
+        const models=[...mm.entries()].sort((a,b)=>(a[0]||'~').localeCompare(b[0]||'~'));
+        const modelCount=models.length;
+        const inner=models.map(([model, vs])=>{
+          const vars=[...vs];
+          const label=model||'Model not specified';
+          if(!vars.length) return `<div class="pid-model pid-leaf"><span>${esc(label)}</span></div>`;
+          return `<details class="pid-model"><summary><span>${esc(label)}</span><small>${vars.length} variant${vars.length===1?'':'s'}</small></summary><ul>${vars.map(v=>`<li>${esc(v)}</li>`).join('')}</ul></details>`;
+        }).join('');
+        return `<details class="pid-make" ${makes.length<=2?'open':''}><summary><span>${esc(make)}</span><small>${modelCount} model${modelCount===1?'':'s'}</small></summary>${inner}</details>`;
+      }).join('');
+    }
+    const summary=fit.tree.size? [`Fits ${fit.vehicles} vehicle${fit.vehicles===1?'':'s'}`, `${fit.makes} make${fit.makes===1?'':'s'}`].concat(fit.variants? [`${fit.variants} variant${fit.variants===1?'':'s'}`] : []).join(' \u00b7 ') : 'Fitment not available';
+    const oemHtml=oem.length? `<div class="pid-chips">${oem.map(o=>`<button type="button" class="pid-chip" data-pid-copy="${esc(o)}">${esc(o)}</button>`).join('')}</div>` : '<p class="pid-empty">OEM number not available</p>';
+    const altHtml=altRows.length? `<ul class="pid-alts">${altRows.map(a=>`
+        <li><button type="button" class="pid-alt" data-pid-sku="${esc(a.sku)}">
+          ${imgHtml(a.sku,'pid-alt-img')}
+          <span class="pid-alt-txt"><b>${esc(a.sku)}</b><small>${esc(a.brand||'Brand not listed')}</small><span>${esc(a.desc)}</span></span>
+        </button></li>`).join('')}</ul>` : '<p class="pid-empty">No aftermarket alternatives listed</p>';
+    setBody(`
+      ${meta.picked?'<p class="pid-method">Selected from the candidates</p>':(methodLabel(meta)?`<p class="pid-method">${esc(methodLabel(meta))}</p>`:'')}
+      ${hero?`<div class="pid-hero">${imgHtml(hero,'pid-hero-img')}</div>`:''}
+      <section class="pid-sec"><h3>OEM number${oem.length===1?'':'s'}</h3>${oemHtml}</section>
+      <section class="pid-sec"><h3>Aftermarket alternatives${altRows.length?' <small>'+altRows.length+'</small>':''}</h3>${altHtml}</section>
+      <section class="pid-sec"><h3>Vehicle fitment</h3><p class="pid-fit-sum">${esc(summary)}</p>${fitHtml}<p class="pid-note">Fitment comes from the catalogue data. Confirm before sale.</p></section>
+      ${photoHtml(meta)}
+    `);
+  }
+
+  function candidateCard(g, i, label){
+    const res=g.res;
+    const oem=[...res.oem.values()];
+    let sku=res.alts[0]||null;
+    for(const s of res.alts){ const im=imageForSku(s); if(im && !/approx/i.test(im.k||'')){ sku=s; break; } }
+    const r=sku?IDX.bySku.get(sku):null;
+    const altTxt=res.alts.slice(0,3).map(s=>{ const rr=IDX.bySku.get(s); const b=rr?IDX.brandOf(rr):''; return esc(s)+(b?' <small>'+esc(b)+'</small>':''); }).join(', ');
+    return `<li><button type="button" class="pid-cand" data-pid-pick="${i}">
+      ${sku?imgHtml(sku,'pid-cand-img'):'<div class="pid-cand-img pid-noimg">No picture</div>'}
+      <span class="pid-cand-txt">
+        ${oem.length?`<b>OEM ${esc(oem.slice(0,3).join(', '))}</b>`:(sku?`<b>${esc(sku)}</b>`:'')}
+        ${altTxt?`<span>Alternatives: ${altTxt}${res.alts.length>3?' \u2026':''}</span>`:''}
+        ${r?`<small>${esc(r._desc||r[1]||'')}</small>`:''}
+      </span></button></li>`;
+  }
+
+  function renderCandidates(groups, meta){
+    openPage();
+    currentGroups=groups; currentMeta=meta;
+    const top=groups.slice(0,6);
+    setBody(`
+      <p class="pid-method">No confident match. Pick the right product from these candidates.</p>
+      <ul class="pid-cands">${top.map((g,i)=>candidateCard(g,i,'cand')).join('')}</ul>
+      ${photoHtml(meta)}
+    `);
+  }
+
+  async function renderSimilar(file, meta){
+    openPage();
+    setBody(`${statusHtml('Looking for similar looking parts\u2026')}${photoHtml(meta)}`);
+    const sims=await similarLooking(file);
+    const groups=sims.map(s=>{
+      const res=resolveKey(norm(s.sku));
+      if(!res.alts.includes(s.sku) && IDX.bySku.has(s.sku)) res.alts.unshift(s.sku);
+      return {score:s.score, res};
+    });
+    if(!groups.length){
+      setBody(`<p class="pid-method">No match found</p><p class="pid-empty">No barcode, readable part number or similar looking part was found. Try a sharper photo of the label, or type the number in Scan.</p>${photoHtml(meta)}`);
+      return;
+    }
+    currentGroups=groups; currentMeta=meta;
+    setBody(`
+      <p class="pid-method pid-similar">Similar looking</p>
+      <p class="pid-note">No barcode or part number could be read. These parts only look similar \u2014 confirm by part number.</p>
+      <ul class="pid-cands">${groups.map((g,i)=>candidateCard(g,i,'similar')).join('')}</ul>
+      ${photoHtml(meta)}
+    `);
+  }
+
+  /* ---------- Pipeline ---------- */
+  async function decodeBarcode(file){
+    if(typeof window.efpDecodeImageFile==='function'){
+      try{ return await window.efpDecodeImageFile(file); }catch(e){ return null; }
+    }
+    return null;
+  }
+  let runId=0;
+  async function identifyPhoto(file, opts){
+    opts=opts||{};
+    if(!file) return;
+    const my=++runId;
+    historyState=[];
+    openPage();
+    let photoUrl='';
+    try{ photoUrl=URL.createObjectURL(file); }catch(e){}
+    const meta={photoUrl};
+    const status=t=>{ if(my===runId) setBody(`${statusHtml(t)}${photoHtml(meta)}`); };
+    status('Checking for a barcode\u2026');
+    await ensureIndex();
+    if(my!==runId) return;
+    // 1. barcode
+    let code=opts.barcode||null;
+    if(!code) code=await decodeBarcode(file);
+    if(my!==runId) return;
+    if(code){
+      const compact=String(code).replace(/\s+/g,'');
+      if(opts.isVinLike && opts.isVinLike(compact)){
+        closePage();
+        if(window.efpRunVin) window.efpRunVin(compact);
+        return {vin:compact};
+      }
+      const m=matchCode(code);
+      if(m){ meta.method='barcode'; renderResult(m.res, meta); return {method:'barcode', key:m.key}; }
+    }
+    // 2. OCR
+    let text='';
+    try{
+      text=await runOcr(file, status);
+    }catch(err){
+      console.warn('OCR', err);
+    }
+    if(my!==runId) return;
+    const groups=text?matchText(text):[];
+    if(code){
+      // barcode read but not a known number: try matching the barcode text fuzzily
+      const g2=matchText(String(code));
+      g2.forEach(g=>{ if(!groups.some(x=>x.sig===g.sig)) groups.push(g); });
+      groups.sort((a,b)=>b.score-a.score);
+    }
+    window.__pidLastOcr=text;
+    if(groups.length){
+      const best=groups[0], second=groups[1];
+      const confident=best.score>=0.9 && (!second || second.score<best.score);
+      if(confident){
+        meta.method=code && best.keys.some(k=>norm(code)===k.gram)?'barcode':'ocr';
+        renderResult(best.res, meta); return {method:meta.method, key:best.keys[0].k, score:best.score, groups:groups.length};
+      }
+      meta.method='ocr';
+      renderCandidates(groups, meta);
+      return {method:'candidates', score:best.score, groups:groups.length};
+    }
+    // 3. similar looking fallback
+    meta.method='similar';
+    await renderSimilar(file, meta);
+    return {method:'similar'};
+  }
+  window.efpIdentifyPhoto=identifyPhoto;
+  window.efpPhotoIdMatchText=async t=>{ await ensureIndex(); return matchText(t); };
+  window.efpClosePhotoId=closePage;
+
+  /* live scan / typed code: open the identification result for a known part number */
+  window.efpIdentifyCode=async function(code){
+    await ensureIndex();
+    const m=matchCode(code);
+    if(!m) return false;
+    historyState=[];
+    renderResult(m.res, {method:'barcode'});
+    return true;
+  };
+
+  function injectCss(){
+    if(document.getElementById('pid-css')) return;
+    const s=document.createElement('style');
+    s.id='pid-css';
+    s.textContent=`
+#pid{position:fixed;inset:0;z-index:45;background:var(--bg,#f6f7fb);color:var(--tx,#1b1f24);display:flex;flex-direction:column}
+#pid[hidden]{display:none}
+.pid-hd{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:var(--card,#fff);border-bottom:1px solid var(--bd,#e4e4e4)}
+.pid-hd h2{flex:1;margin:0;font-size:18px;color:var(--cu,#0A5BD3)}
+.pid-back,.pid-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--bd,#e4e4e4);background:var(--card,#fff);font-size:22px;cursor:pointer;color:var(--tx,#1b1f24)}
+.pid-body{flex:1;overflow:auto;padding:12px 14px calc(28px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+.pid-method{display:inline-block;margin:2px 0 10px;padding:4px 10px;border-radius:999px;background:#e8f0fe;color:#0A5BD3;font-size:12px;font-weight:700}
+.pid-method.pid-similar{background:#fff4d6;color:#7a5b00}
+.pid-status{display:flex;align-items:center;gap:10px;padding:14px;border-radius:12px;background:var(--card,#fff);border:1px solid var(--bd,#e4e4e4);font-weight:600}
+.pid-spin{width:18px;height:18px;border-radius:50%;border:3px solid #c9d6ee;border-top-color:#0A5BD3;animation:pidspin .8s linear infinite}
+@keyframes pidspin{to{transform:rotate(360deg)}}
+.pid-sec{background:var(--card,#fff);border:1px solid var(--bd,#e4e4e4);border-radius:14px;padding:12px;margin:0 0 12px}
+.pid-sec h3{margin:0 0 8px;font-size:15px}
+.pid-sec h3 small{font-weight:600;color:var(--mu,#6b7380)}
+.pid-hero{display:flex;justify-content:center;margin:0 0 12px}
+.pid-hero-img,.pid-photo{margin:0;max-width:100%;text-align:center}
+.pid-hero-img img,.pid-photo img{display:block;width:auto;max-width:100%;height:auto;max-height:min(60vh,560px);margin:0 auto;object-fit:contain;object-position:center;background:#fff;border:1px solid var(--bd,#e4e4e4);border-radius:12px;padding:8px;box-sizing:border-box}
+.pid-hero-img figcaption,.pid-photo figcaption,.pid-alt-img figcaption,.pid-cand-img figcaption{font-size:10px;margin-top:4px;position:static;display:block}
+.pid-alt-img .badge,.pid-cand-img .badge,.pid-hero-img .badge{display:inline-block;white-space:normal;line-height:1.25;text-align:center;margin:0}
+.pid-photo{margin-top:8px}
+.pid-photo img{max-height:220px}
+.pid-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pid-chip{font:700 15px ui-monospace,Menlo,Consolas,monospace;padding:6px 10px;border-radius:8px;border:1px solid #c9d6ee;background:#f3f7ff;color:#0b2a5b;cursor:pointer}
+.pid-empty{margin:4px 0;color:var(--mu,#6b7380)}
+.pid-alts,.pid-cands{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pid-alt,.pid-cand{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px;border-radius:12px;border:1px solid var(--bd,#e4e4e4);background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit}
+.pid-alt-img,.pid-cand-img{margin:0;flex:0 0 96px;width:96px;text-align:center;align-self:flex-start}
+.pid-alt-img img,.pid-cand-img img{display:block;width:96px;height:96px;object-fit:contain;object-position:center;background:#fff;border:1px solid var(--bd,#e4e4e4);border-radius:8px;padding:3px;box-sizing:border-box}
+.pid-noimg{display:flex;align-items:center;justify-content:center;width:84px;height:84px;font-size:11px;color:var(--mu,#6b7380);background:#f4f7fb;border-radius:8px}
+.pid-alt-txt,.pid-cand-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pid-alt-txt b,.pid-cand-txt b{font-size:15px;word-break:break-all}
+.pid-alt-txt small,.pid-cand-txt small{color:var(--mu,#6b7380);font-size:12px}
+.pid-alt-txt span,.pid-cand-txt span{font-size:12px;color:var(--tx,#1b1f24)}
+.pid-fit-sum{margin:0 0 8px;font-weight:800;color:#0b2a5b}
+.pid-make,.pid-model{border:1px solid var(--bd,#e4e4e4);border-radius:10px;margin:6px 0;background:#fafbfe}
+.pid-make>summary,.pid-model>summary{display:flex;justify-content:space-between;gap:8px;padding:10px;cursor:pointer;font-weight:700;list-style:none}
+.pid-make>summary::-webkit-details-marker,.pid-model>summary::-webkit-details-marker{display:none}
+.pid-make>summary::after,.pid-model>summary::after{content:'\\25BE';color:var(--mu,#6b7380)}
+.pid-make[open]>summary::after,.pid-model[open]>summary::after{content:'\\25B4'}
+.pid-make>summary small,.pid-model>summary small{margin-left:auto;color:var(--mu,#6b7380);font-weight:600}
+.pid-model{margin:6px 10px}
+.pid-leaf{padding:10px;font-weight:700}
+.pid-model ul{margin:0;padding:0 12px 10px 26px}
+.pid-model li{margin:3px 0;font-size:13px}
+.pid-note{font-size:12px;color:var(--mu,#6b7380);margin:8px 0 0}
+`;
+    document.head.appendChild(s);
+  }
+  injectCss();
+})();

@@ -391,6 +391,31 @@
     }catch(e){ return null; }
   }
 
+  /* Header emblem: the SB SERCH FINDER emblem, used as is, clipped to a circle like the home page.
+     The area outside the circle is filled with the header navy so the JPEG has no visible corners. */
+  async function toRoundJpeg(src, size, bg){
+    try{
+      const im=await loadImg(src);
+      const s=size||320;
+      const c=document.createElement('canvas');
+      c.width=s; c.height=s;
+      const ctx=c.getContext('2d');
+      ctx.fillStyle=bg||'#1f2a44';
+      ctx.fillRect(0,0,s,s);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(s/2, s/2, s/2, 0, Math.PI*2);
+      ctx.closePath();
+      ctx.clip();
+      const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height;
+      const scale=Math.max(s/Math.max(1,iw), s/Math.max(1,ih));
+      const w=iw*scale, h=ih*scale;
+      ctx.drawImage(im, (s-w)/2, (s-h)/2, w, h);
+      ctx.restore();
+      return c.toDataURL('image/jpeg', 0.92);
+    }catch(e){ return null; }
+  }
+
   async function makePdf(kind){
     if(!(window.jspdf&&window.jspdf.jsPDF)){ toast('PDF library is not available'); return null; }
     const items=loadItems().map(refreshFromCatalogue);
@@ -409,7 +434,7 @@
     const when=niceDate(todayISO());
     const TITLE=kind==='request'?'Price Request':'Quotation';
     doc.setProperties({title:TITLE+' '+no, subject:TITLE+' '+no, creator:'Easy Finder Product'});
-    const logo=await toJpeg('logo.png', 160);
+    const logo=(await toRoundJpeg('images/brand-emblem.jpg', 320, NAVY)) || await toJpeg('logo.png', 160);
     const thumbs=[];
     for(const it of use){ thumbs.push(await toJpeg(it.thumb, 72)); }
 

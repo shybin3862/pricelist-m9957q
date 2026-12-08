@@ -169,7 +169,11 @@
       if(autoGo){
         stopCamera();
         if(window.efpCloseSheets) window.efpCloseSheets();
-        if(typeof window.efpRunDockQuery==='function') window.efpRunDockQuery(text, true);
+        if(typeof window.efpIdentifyCode==='function'){
+          window.efpIdentifyCode(text).then(function(ok){
+            if(!ok && typeof window.efpRunDockQuery==='function') window.efpRunDockQuery(text, true);
+          }).catch(function(){ if(typeof window.efpRunDockQuery==='function') window.efpRunDockQuery(text, true); });
+        }else if(typeof window.efpRunDockQuery==='function') window.efpRunDockQuery(text, true);
       }
     }
   }
@@ -266,6 +270,15 @@
     setMsg('Reading the photo…', 'scan-info');
     try{
       var text=await decodeImageFile(file);
+      if(typeof window.efpIdentifyPhoto==='function'){
+        var compact=String(text||'').replace(/\s+/g,'');
+        var vinLike=!!text && (isVin(compact) || (isChassis(compact) && compact.length>=11));
+        if(vinLike){ applyResult(text, true); return; }
+        stopCamera();
+        if(window.efpCloseSheets) window.efpCloseSheets();
+        window.efpIdentifyPhoto(file, {barcode:text||null});
+        return;
+      }
       if(text){ applyResult(text, true); return; }
       setMsg('No barcode or QR code was found in that photo. Try a sharper, well-lit picture, or type the number instead.', 'scan-err');
     }catch(err){
