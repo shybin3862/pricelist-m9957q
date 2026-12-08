@@ -500,7 +500,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
       const imgs=r._dispImgs||r._imgs;
       const my=ownSkuSet.has(r._sku)?'<span class="badge own">My photo</span> ':'';
       return `<tr data-i="${i}">
-        <td><div class="td-item">${thumbHtml(imgs)}<div><b>${esc(r._sku)}</b> ${my}${priceHtml(r)}${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}${xrefHtml(r,false)}${score}</div></div></td>
+        <td><div class="td-item">${thumbHtml(imgs)}<div><b>${esc(r._sku)}</b> ${my}${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}${xrefHtml(r,false)}${score}</div></div></td>
         <td>${esc(r._desc)}</td>
         <td>${esc(r._brand)}</td>
         <td>${appText(r).map(x=>'<span class="tag">'+esc(x)+'</span>').join(' ')}</td>
@@ -604,8 +604,6 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     $('det').innerHTML=`<button class="ghost" onclick="document.getElementById('det').classList.remove('open')" style="float:right">\u2715</button>
       <h2>${esc(r._sku)}</h2>
       ${imgs.length?gal:''}
-      ${priceDetail(r)}
-      <div class="k">Availability</div>${availHtml(r)}
       <div class="cart-add-wrap">${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}</div>
       <div class="k">Description</div>${esc(r._desc)}
       <div class="k">Brand</div>${esc(r._brand)}
@@ -617,7 +615,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
       <div class="k">Application (from description)</div>${appText(r).join('<br>')||'\u2014'}
       <div class="k">Year in description</div>${(r._years||[]).map(([a,b])=>yrLab(a,b)).join(', ')||'\u2014'}
       <div class="k">Engine in description</div>${r._eng.join(', ')||'\u2014'}
-      <p class="k">Confirm fitment before sale. These tags are parsed from the item description and are not verified fitment. Stock quantities are not shown. Prices are in AED incl. 5% VAT as per the price list; confirm before sale.</p>`;
+      <p class="k">Confirm fitment before sale. These tags are parsed from the item description and are not verified fitment.</p>`;
     $('det').classList.add('open');
     $('det').querySelectorAll('img[data-full]').forEach(im=>im.onclick=ev=>{ ev.stopPropagation(); openLightbox(im.dataset.full); });
     const takeBtn=$('take-photo-btn'), galBtn=$('gallery-photo-btn');
@@ -631,8 +629,8 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
   const _csv=$('csv').onclick;
   $('csv').onclick=()=>{
     const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
-    const L=[['Item No.','Description','Brand','Category','UoM','Price (AED incl. 5% VAT)','Pack','Cross refs','Application (from description)','Year','Engine'].join(',')].concat(
-      res.map(r=>[r._sku,r._desc,r._brand,r._cat,r._uom,(r._price&&r._price[0]!=null)?r._price[0].toFixed(2):'Price on request',(r._price&&r._price[2])||'',(r._xrefs||[]).join(' | '),appText(r).join(' | '),(r._years||[]).map(([a,b])=>yrLab(a,b)).join(' | '),r._eng.join(' | ')].map(q).join(','))
+    const L=[['Item No.','Description','Brand','Category','UoM','Pack','Cross refs','Application (from description)','Year','Engine'].join(',')].concat(
+      res.map(r=>[r._sku,r._desc,r._brand,r._cat,r._uom,(r._price&&r._price[2])||'',(r._xrefs||[]).join(' | '),appText(r).join(' | '),(r._years||[]).map(([a,b])=>yrLab(a,b)).join(' | '),r._eng.join(' | ')].map(q).join(','))
     );
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv'}));
     a.download='easy-finder-product-'+(make||cat||'all').replace(/\W+/g,'_')+'.csv'; a.click();
@@ -1419,8 +1417,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
       ${parts.length?parts.map(r=>{
         const im=(r._dispImgs||r._imgs||[])[0];
         const img=im&&im.f?`<img src="${esc(im.f)}" alt="${esc(kindLabel(im))}">`:'';
-        const pr=(r._price&&r._price[0]!=null)?`AED ${Number(r._price[0]).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})} incl. 5% VAT`:'Price on request';
-        return `<div class="diag-item" data-sku="${esc(r._sku)}">${img}<div><b>${esc(r._sku)}</b> · ${esc(r._brand)}<div>${esc(r._desc)}</div><div>${pr} · ${availText(r)}</div>${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}</div></div>`;
+        return `<div class="diag-item" data-sku="${esc(r._sku)}">${img}<div><b>${esc(r._sku)}</b> · ${esc(r._brand)}<div>${esc(r._desc)}</div>${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}</div></div>`;
       }).join(''):'<p class="home-lead">No matching parts in the catalogue for this selection.</p>'}`;
     // highlight
     document.querySelectorAll('.hot').forEach(g=>g.style.opacity=g.dataset.hot===hotId?'1':'.65');
@@ -1870,20 +1867,17 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     function cards(list){
       if(!list.length) return '<p class="sheet-lead">None in the catalogue for this step.</p>';
       return list.map(r=>{
-        const pr=priceHtml(r);
-        const av=availHtml(r);
         return `<a class="oil-card" href="#part=${encodeURIComponent(r._sku)}" data-oil-sku="${oilEsc(r._sku)}">
           <img src="${oilEsc(oilThumb(r))}" alt="" width="56" height="56" loading="lazy">
           <div><b>${oilEsc(r._sku)}</b>
             <div class="oil-desc">${oilEsc(r._desc)}</div>
             <div class="feat-brand">${oilEsc(r._brand||'')} · ${oilEsc(r._sub||r._cat||'')}</div>
-            ${pr}${av}
             ${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}
           </div></a>`;
       }).join('');
     }
     let html='';
-    html+=`<p class="sheet-lead">These are catalogue items, not a recommendation of the single correct grade. Confirm fitment, specification and stock before sale.</p>`;
+    html+=`<p class="sheet-lead">These are catalogue items, not a recommendation of the single correct grade. Confirm fitment and specification before sale.</p>`;
     html+=`<div class="oil-group">Matching this vehicle (${vehicle.length})</div>`+cards(vehicle);
     html+=`<div class="oil-group">General lubricants — confirm fitment (${general.length})</div>`+cards(general.slice(0,80));
     if(general.length>80) html+=`<p class="sheet-lead">Showing the first 80 general lubricants. Use search for more.</p>`;
@@ -2067,7 +2061,6 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
         <div><b>${aisinEsc(r._sku)}</b>
           <div class="oil-desc">${aisinEsc(r._desc)}</div>
           <div class="feat-brand">${aisinEsc(r._brand||'')}</div>
-          ${priceHtml(r)}${availHtml(r)}
           ${aisinBadge(im)}
           ${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}
         </div></a>`;

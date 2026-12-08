@@ -256,8 +256,6 @@
           ${rec.desc&&rec.app&&rec.desc.toLowerCase()!==rec.cat.toLowerCase()?`<div class="meta">${esc(rec.desc)}</div>`:''}
           ${rec.make?`<span class="feat-brand" hidden>${esc(rec.make)}</span>`:''}
           ${bits.length?`<div class="meta">${esc(bits.join(' · '))}</div>`:''}
-          ${priceHtml(rec, priceHit)}
-          ${availHtml(priceHit)}
           <span class="badge approx">Approximate · ${esc(rec.src||'typical part photo')}</span>
           <div class="pf-actions">
             <button type="button" class="pf-copy" data-copy-oe="${esc(copyTarget)}">Copy OE</button>

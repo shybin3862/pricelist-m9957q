@@ -477,11 +477,11 @@ window.EFP_DIAGRAMS=[
       <span class="diag-name">${esc(spot.title)}${spot.star?' ★':''}</span>
       <button type="button" class="diag-x" aria-label="Close">×</button>
     </div>
-    <p class="home-lead">${veh?'Matching catalogue parts for the selected vehicle.':'Top catalogue parts in this group. Select a vehicle in VIN or variant search to narrow the list.'} Prices are catalogue figures incl. 5% VAT — never invented.</p>
+    <p class="home-lead">${veh?'Matching catalogue parts for the selected vehicle.':'Top catalogue parts in this group. Select a vehicle in VIN or variant search to narrow the list.'}</p>
     ${parts.length?parts.map(r=>{
       const im=(r._dispImgs||r._imgs||[])[0];
       const img=im&&im.f?`<img src="${esc(im.f)}" alt="${esc(kind(im))}">`:'';
-      return `<div class="diag-item" data-sku="${esc(r._sku)}">${img}<div><b>${esc(r._sku)}</b> · ${esc(r._brand)}<div>${esc(r._desc)}</div><div>${priceLabel(r)} · ${esc(avail(r))}</div>${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}</div></div>`;
+      return `<div class="diag-item" data-sku="${esc(r._sku)}">${img}<div><b>${esc(r._sku)}</b> · ${esc(r._brand)}<div>${esc(r._desc)}</div>${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}</div></div>`;
     }).join(''):'<p class="home-lead">No matching parts in the catalogue for this selection.</p>'}`;
     pop.querySelector('.diag-x').onclick=()=>{ pop.hidden=true; clearHi(); };
   };

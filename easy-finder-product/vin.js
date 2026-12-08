@@ -1166,7 +1166,7 @@ body.efp-vin #vin-sec{border-bottom:0;padding-bottom:28px}
       availHtml=`<span class="stk ask">Ask for availability</span>`;
     }
     const cart = (typeof window.efpCartBtnHtml==='function' && sku) ? window.efpCartBtnHtml(sku) : '';
-    return priceHtml+' '+availHtml+' '+cart;
+    return cart;
   }
 
   function alternativesFor(oeRaw){
@@ -1200,7 +1200,7 @@ body.efp-vin #vin-sec{border-bottom:0;padding-bottom:28px}
     const sh=$('vin-diag-sheet'); if(sh) sh.hidden=true;
     box.hidden=false;
     let html=`<div class="vin-alt-head"><button type="button" id="vin-alt-back">Back to parts</button><h3 style="margin:0;font-size:16px">Alternatives for <span class="oe">${esc(oe)}</span></h3></div>
-      <p class="vin-hint">Every Product Finder record and catalogue item that shares this OE (normalised, dashes ignored). Prices and stock only when they are on the price list — never invented.</p>
+      <p class="vin-hint">Every Product Finder record and catalogue item that shares this OE (normalised, dashes ignored).</p>
       <form class="vin-enter" id="vin-enter-form"><input id="vin-enter-oe" maxlength="32" autocomplete="off" spellcheck="false" placeholder="Enter OE number" aria-label="Enter OE number" value="${esc(oe)}"><button type="submit">Find alternatives</button></form>`;
     if(!rows.length){
       html+=`<p class="vin-hint">No other lines in this app share that OE. You can still search the OEM catalogue to confirm it.</p>`;
