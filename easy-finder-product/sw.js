@@ -8,5 +8,5 @@ self.addEventListener('fetch',e=>{
   e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{
     if(local && res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(e.request,cp));}
     return res;
-  }).catch(()=>caches.match('./index.html')));
+  }).catch(()=>caches.match('./index.html'))));
 });
