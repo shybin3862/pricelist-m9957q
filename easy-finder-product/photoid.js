@@ -323,21 +323,23 @@
   function imageForSku(sku){
     const r=IDX.bySku.get(sku);
     const im=r && r._imgs && r._imgs[0];
-    return im||null;
+    return (im && !/\/approx\//.test(im.f||'') && !/^approx/i.test(im.k||''))?im:null;
   }
   function imageLabel(im){
     if(!im) return '';
     if(im.own) return 'My photo';
     const k=String(im.k||'photo').toLowerCase();
-    if(k==='approx'||k==='approximate') return 'Approximate \u2013 typical '+(im.typ||'part');
-    if(k==='brand'||k==='brand photo'||im.origin==='manufacturer-catalogue') return 'Brand photo';
-    if(k==='diagram') return 'Diagram';
+    if(k==='diagram') return 'Line diagram';
     return 'Photo';
   }
   function imgHtml(sku, cls){
     const im=imageForSku(sku);
-    if(!im||!im.f) return `<div class="${cls} pid-noimg">No picture</div>`;
-    return `<figure class="${cls}"><img src="${esc(im.f)}" alt="${esc(imageLabel(im))}" data-full="${esc(im.f)}" loading="lazy"><figcaption><span class="badge ${/approx/i.test(im.k||'')?'approx':''}">${esc(imageLabel(im))}</span></figcaption></figure>`;
+    if(!im||!im.f){
+      const r=IDX.bySku.get(sku);
+      const ph=(typeof window.efpPlaceholderFor==='function')?window.efpPlaceholderFor(r):[window.EFP_NOPHOTO||'','No exact photo yet'];
+      return `<figure class="${cls}"><img src="${esc(ph[0])}" alt="${esc(ph[1])}" loading="lazy"><figcaption><span class="badge" style="background:#6b7280">${esc(ph[1])}</span></figcaption></figure>`;
+    }
+    return `<figure class="${cls}"><img src="${esc(im.f)}" alt="${esc(imageLabel(im))}" data-full="${esc(im.f)}" loading="lazy"><figcaption><span class="badge">${esc(imageLabel(im))}</span></figcaption></figure>`;
   }
 
   /* ---------- OCR (lazy, local) ---------- */
@@ -726,7 +728,7 @@
     const heroSku=altRows.length?altRows[0].sku:null;
     // prefer a sku that has a real (non-approx) image
     let hero=heroSku;
-    for(const a of altRows){ const im=imageForSku(a.sku); if(im && !/approx/i.test(im.k||'')){ hero=a.sku; break; } }
+    for(const a of altRows){ const im=imageForSku(a.sku); if(im){ hero=a.sku; break; } }
     const fit=buildFitment(res);
     let fitHtml='';
     if(!fit.tree.size){
@@ -766,7 +768,7 @@
     const res=g.res;
     const oem=[...res.oem.values()];
     let sku=res.alts[0]||null;
-    for(const s of res.alts){ const im=imageForSku(s); if(im && !/approx/i.test(im.k||'')){ sku=s; break; } }
+    for(const s of res.alts){ const im=imageForSku(s); if(im){ sku=s; break; } }
     const r=sku?IDX.bySku.get(sku):null;
     const altTxt=res.alts.slice(0,3).map(s=>{ const rr=IDX.bySku.get(s); const b=rr?IDX.brandOf(rr):''; return esc(s)+(b?' <small>'+esc(b)+'</small>':''); }).join(', ');
     return `<li><button type="button" class="pid-cand" data-pid-pick="${i}">
@@ -794,11 +796,8 @@
   }
   function refImageHtml(ref, cls){
     if(ref.sku) return imgHtml(ref.sku, cls);
-    if(ref.f && ref.k==='approx'){
-      const lab='Approximate \u2013 typical '+(ref.t||'part');
-      return `<figure class="${cls}"><img src="${esc(ref.f)}" alt="${esc(lab)}" data-full="${esc(ref.f)}" loading="lazy"><figcaption><span class="badge approx">${esc(lab)}</span></figcaption></figure>`;
-    }
-    return `<div class="${cls} pid-noimg">No picture</div>`;
+    /* efp-v44: internal reference pictures are never shown */
+    return `<figure class="${cls}"><img src="${esc(window.EFP_NODIAG||'')}" alt="No diagram yet" loading="lazy"><figcaption><span class="badge" style="background:#6b7280">No diagram yet</span></figcaption></figure>`;
   }
   /* parts to show for a guessed type: real-photo references of that type ranked by similarity first,
      then catalogue parts that share the type's typical-part image */

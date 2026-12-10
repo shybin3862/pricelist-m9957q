@@ -45,8 +45,7 @@
       rec.pack=(r._price&&r._price[2])||r._uom||'';
       rec.priceIncl=(r._price&&r._price[0]!=null)?numOrNull(r._price[0]):null;
       rec.priceEx=(r._price&&r._price[1]!=null)?numOrNull(r._price[1]):null;
-      const im=(r._imgs&&r._imgs[0])||null;
-      rec.thumb=im&&im.f?im.f:'';
+      rec.thumb=thumbFor(r);
       return rec;
     }
     const card=document.querySelector('[data-sku="'+cssEsc(sku)+'"], [data-oil-sku="'+cssEsc(sku)+'"], [data-aisin-sku="'+cssEsc(sku)+'"]');
@@ -63,6 +62,15 @@
     }
     return rec;
   }
+  /* efp-v44: spare parts -> line diagram, other products -> exact photo, else neutral placeholder. Never approximate photos. */
+  function thumbFor(r){
+    const im=(r&&r._imgs&&r._imgs[0])||null;
+    if(im&&im.f&&!/\/approx\//.test(im.f)) return im.f;
+    const ph=(typeof window.efpPlaceholderFor==='function')?window.efpPlaceholderFor(r):null;
+    return ph?ph[0]:(window.EFP_NOPHOTO||'');
+  }
+  function liveThumb(it){ const r=findPart(it.sku); return r?thumbFor(r):cleanThumb(it.thumb); }
+  function cleanThumb(t){ return (t && !/\/approx\//.test(t))?t:(window.EFP_NOPHOTO||''); }
   function cssEsc(s){
     if(window.CSS&&CSS.escape) return CSS.escape(s);
     return String(s).replace(/[^a-zA-Z0-9_\-]/g,'\\$&');
@@ -76,8 +84,7 @@
     next.pack=(r._price&&r._price[2])||r._uom||item.pack||'';
     next.priceIncl=(r._price&&r._price[0]!=null)?numOrNull(r._price[0]):null;
     next.priceEx=(r._price&&r._price[1]!=null)?numOrNull(r._price[1]):null;
-    const im=(r._imgs&&r._imgs[0])||null;
-    if(im&&im.f) next.thumb=im.f;
+    next.thumb=thumbFor(r);
     return next;
   }
   function qtyOf(sku){
@@ -282,7 +289,8 @@
       const priced=!!m;
       const unit=priced?fmtAED(m.unitIncl/100):'Request price';
       const tot=priced?fmtAED(m.lineIncl/100):'Request price';
-      const thumb=it.thumb?'<img src="'+esc(it.thumb)+'" alt="" width="64" height="64">':'<span class="cart-ph"></span>';
+      const tsrc=liveThumb(it);
+      const thumb=tsrc?'<img src="'+esc(tsrc)+'" alt="" width="64" height="64" style="object-fit:contain;background:#fff">':'<span class="cart-ph"></span>';
       const pack=it.pack?' · '+esc(it.pack):'';
       return '<article class="cart-line'+(priced?'':' rq')+'" data-cart-sku="'+esc(it.sku)+'">'+
         thumb+
@@ -436,7 +444,7 @@
     doc.setProperties({title:TITLE+' '+no, subject:TITLE+' '+no, creator:'Easy Finder Product'});
     const logo=(await toRoundJpeg('images/brand-emblem.jpg', 320, NAVY)) || await toJpeg('logo.png', 160);
     const thumbs=[];
-    for(const it of use){ thumbs.push(await toJpeg(it.thumb, 72)); }
+    for(const it of use){ thumbs.push(await toJpeg(liveThumb(it), 96)); }
 
     function header(first){
       fill(NAVY); doc.rect(0,0,PW, first?28:16,'F');

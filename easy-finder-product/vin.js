@@ -975,13 +975,16 @@ body.efp-vin #vin-sec{border-bottom:0;padding-bottom:28px}
     return [];
   }
   function itemImg(it){
-    if(it.src==='finder' && it.rec && it.rec.img){
-      return {f:it.rec.img, k:'approx', src:it.rec.src||'', alt: it.rec.src?('Approximate – '+it.rec.src):'Approximate typical part'};
+    /* efp-v44: spare parts -> line diagram; other products -> exact photo; else neutral placeholder */
+    if(it.src==='finder' && it.rec){
+      const g=(typeof root.efpPfDiag==='function')?root.efpPfDiag(it.rec.cat, it.rec.desc):null;
+      return g?{f:g.f, k:g.none?'none':'diagram', alt:g.alt}:null;
     }
     const r=it.rec||{};
     const im=(r._dispImgs||r._imgs||[])[0];
-    if(im&&im.f) return {f:im.f, k:im.k||'', src:im.src||'', typ:im.typ||'', alt: (im.k==='approx'?'Approximate typical part': (im.src||'Product photo'))};
-    return null;
+    if(im&&im.f&&!/\/approx\//.test(im.f)) return {f:im.f, k:im.k||'', src:im.src||'', typ:im.typ||'', alt: (im.k==='diagram'?'Line diagram':(im.src||'Product photo'))};
+    const ph=(typeof root.efpPlaceholderFor==='function')?root.efpPlaceholderFor(r):null;
+    return ph?{f:ph[0], k:'none', alt:ph[1]}:null;
   }
   function itemBrand(it){
     if(it.src==='finder') return it.rec.origin || it.rec.make || '';
@@ -1063,8 +1066,8 @@ body.efp-vin #vin-sec{border-bottom:0;padding-bottom:28px}
     function altCard(row, fromMaybe){
       const r=row.rec||{};
       const img=itemImg(row);
-      const imgTag=img?`<img src="${esc(img.f)}" alt="${esc(img.alt||'')}" width="72" height="72">`:`<span class="feat-ph" style="width:72px;height:72px;display:inline-block;background:#f7f7f7;border-radius:8px;border:1px solid #eee"></span>`;
-      const approx=(img&&(img.k==='approx'||/\/approx\//.test(img.f||'')))?`<span class="badge approx">Approximate</span>`:'';
+      const imgTag=img?`<img src="${esc(img.f)}" alt="${esc(img.alt||'')}" width="72" height="72" style="object-fit:contain;background:#fff">`:`<span class="feat-ph" style="width:72px;height:72px;display:inline-block;background:#f7f7f7;border-radius:8px;border:1px solid #eee"></span>`;
+      const approx='';
       const sku=row.src==='catalog'?r._sku:null;
       const priced = sku || null;
       const oeList=(row.oes||itemOes(row)).filter(Boolean);

@@ -179,6 +179,14 @@
     return RECS.filter(r=>recordMatches(r, Q, CAT, MAKE));
   }
 
+  /* efp-v44: spare parts show a line diagram of the part type, never a photo */
+  const PF_DIAG={"Shock absorbers":"rs-shock-rh","Brake pads":"br-pad","Brake shoes":"br-shoe","Suspension arms":"fs-lower-rh","Brake disc rotors":"br-disc","Ignition coils":"ig-coil","Water pumps":"cl-pump","Clutches":"ct-disc"};
+  function pfDiag(cat, desc){
+    let id=PF_DIAG[cat]||'';
+    if(!id && cat==='Filters'){ const d=String(desc||'').toUpperCase(); id=/CABIN|A\/C|POLLEN/.test(d)?'sv-cabin':/AIR/.test(d)?'sv-air':/FUEL|DIESEL/.test(d)?'sv-fuel':/OIL/.test(d)?'sv-oil-f':''; }
+    return id?{f:'images/part-diagrams/'+id+'.svg', alt:'Line diagram'}:{f:(window.EFP_NODIAG||''), alt:'No diagram yet', none:true};
+  }
+  window.efpPfDiag=pfDiag;
   function renderTiles(){
     const box=$('pf-tiles'); if(!box||!DATA) return;
     const hide=!!(String(Q||'').trim()||CAT);
@@ -186,7 +194,7 @@
     box.style.display=hide?'none':'';
     box.innerHTML=(DATA.cats||[]).map(c=>`
       <button type="button" class="pf-tile${CAT===c.id?' on':''}" data-pf-cat="${esc(c.id)}">
-        <img src="${esc(c.img)}" alt="Approximate" width="48" height="48" loading="lazy">
+        <img src="${esc(pfDiag(c.id,'').f)}" alt="" width="48" height="48" loading="lazy" style="object-fit:contain;background:#fff">
         <span><b>${esc(c.id)}</b><small>${c.n} items</small></span>
       </button>`).join('');
   }
@@ -228,7 +236,7 @@
     const q=Q;
     if(st){
       if(!q && !CAT && !MAKE) st.textContent='Choose a category or type an OE number or vehicle (for example 48510-AE031 or hiace 2TR).';
-      else st.textContent=list.length?`${list.length} result${list.length===1?'':'s'}. Photos are approximate typical parts.`:`No matching items. Try another OE number or vehicle word.`;
+      else st.textContent=list.length?`${list.length} result${list.length===1?'':'s'}. Pictures are line diagrams of the part type, not photos.`:`No matching items. Try another OE number or vehicle word.`;
     }
     const slice=list.slice(0, shown);
     grid.innerHTML=slice.map(rec=>{
@@ -248,7 +256,7 @@
       const cartBtn=typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(sku):`<button type="button" class="cart-add" data-cart-add="${esc(sku)}">Add to cart</button>`;
       const view=priceHit&&priceHit.sku?`<a class="pf-copy" href="#part=${encodeURIComponent(priceHit.sku)}">View in catalogue</a>`:'';
       return `<article class="pf-card" data-sku="${esc(sku)}">
-        <img src="${esc(rec.img)}" alt="Approximate – typical ${esc(rec.cat)}" width="72" height="72" loading="lazy">
+        ${(()=>{const g=pfDiag(rec.cat, rec.desc); return `<img src="${esc(g.f)}" alt="${esc(g.alt)}" width="72" height="72" loading="lazy" style="object-fit:contain;background:#fff">`;})()}
         <div class="body">
           <div class="cat">${esc(rec.cat)}</div>
           <div class="oes">${oes}</div>
@@ -256,7 +264,6 @@
           ${rec.desc&&rec.app&&rec.desc.toLowerCase()!==rec.cat.toLowerCase()?`<div class="meta">${esc(rec.desc)}</div>`:''}
           ${rec.make?`<span class="feat-brand" hidden>${esc(rec.make)}</span>`:''}
           ${bits.length?`<div class="meta">${esc(bits.join(' · '))}</div>`:''}
-          <span class="badge approx">Approximate · ${esc(rec.src||'typical part photo')}</span>
           <div class="pf-actions">
             <button type="button" class="pf-copy" data-copy-oe="${esc(copyTarget)}">Copy OE</button>
             ${cartBtn}

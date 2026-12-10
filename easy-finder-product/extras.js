@@ -6,14 +6,58 @@
   window._efpExtrasOn=true;
   const XREFS=RAW.xrefs||{};
   const IMGS=RAW.imgs||{};
-  const APPROX=RAW.approx||{};
-  const _approxCopy=(src, typ)=>(src?Object.assign({},src,{typ:typ,k:'approx'}):null);
-  if(!APPROX['upper arm']) APPROX['upper arm']=_approxCopy(APPROX['control arm'],'upper arm')||{f:'images/approx/control-arm-fahrwerk-jpg.webp',k:'approx',typ:'upper arm',src:'Wikimedia Commons'};
-  if(!APPROX['lower arm']) APPROX['lower arm']=_approxCopy(APPROX['control arm'],'lower arm')||{f:'images/approx/track-control-arm-for-a-kia-ceed-01-jpg.webp',k:'approx',typ:'lower arm',src:'Wikimedia Commons'};
-  /* Prefer the other existing typical arm photo for upper arms when both files exist. */
-  if(APPROX['upper arm']) APPROX['upper arm']=Object.assign({}, APPROX['upper arm'], {f:'images/approx/control-arm-fahrwerk-jpg.webp', typ:'upper arm', k:'approx', src:APPROX['upper arm'].src||'Wikimedia Commons'});
-  ['upper arm bush','lower arm bush','control arm bush'].forEach(k=>{ if(!APPROX[k]) APPROX[k]=_approxCopy(APPROX['bushing'],k); });
-  ['upper arm ball joint','lower arm ball joint','control arm ball joint'].forEach(k=>{ if(!APPROX[k]) APPROX[k]=_approxCopy(APPROX['ball joint'],k); });
+  /* efp-v44: spare parts show a line diagram of the part type (never a photo).
+     Other products (lubricants, fluids, chemicals, batteries) show an exact photo of that product only.
+     No approximate / typical / category pictures. */
+  const APPROX={};
+  const NOPH=window.EFP_NOPHOTO||'', NODIAG=window.EFP_NODIAG||NOPH;
+  const NOPH_ALT='No exact photo yet', NODIAG_ALT='No diagram yet';
+  const PROD_RX=/\b(ENGINE OIL|MOTOR OIL|GEAR OIL|ATF|CVT ?FLUID|CVTF|DCTF|DCT ?FLUID|TRANSMISSION (OIL|FLUID)|HYDRAULIC OIL|BRAKE FLUID|COOLANT|ANTIFREEZE|ANTI-FREEZE|GREASE|CLEANER|ADDITIVE|FLUSH|SPRAY|LUBRICANT|DEGREASER|POLISH|SHAMPOO|FOAM|SAE ?\d+W?|[0-9]{1,2}W-?[0-9]{2}|OIL TREATMENT|STOP LEAK|SEALANT|DIESEL PURGE|INJECTION CLEANER|WAX|PASTE|FLUID|OCTANE|DOT ?[345]|GL-?[1-5]|EN-FLUSH|AXIS)\b/i;
+  const PART_RX=/\b(PUMP|TANK|PIPE|LINE|FLANGE|VALVE|SENSOR|SENR|SENDER|HOSE|CAP|FILTER|COOLER|MODULE|ASSY|BRACKET|INLET|CASE|SEAL|GASKET|TUBE|HOUSING|SWITCH|THERMOSTAT|PLUG|CLAMP|COVER|CONTAINER|RESERVOIR|DIPSTICK|GAUGE|PAN|SUMP|RADIATOR|FAN|BELT|BEARING|BOLT|NUT|SCREW|WASHER|RING|O-RING|KIT,? REPAIR|MOUNT|BUSH|ARM|DISC|PAD|SHOE|DRUM|CALIPER|CYLINDER|NOZZLE|INJECTOR|HEATER|BLOWER|MOTOR ASSY|LEVEL|CONTROL|UNIT|ELEMENT|HEAD|BLOCK|PISTON|LINER|SHAFT|GEAR(?! OIL)|SOLENOID|ACTUATOR|RELAY|WIRE|CABLE|HARNESS|JOINT|BOOT|PULLEY|TENSIONER|SPRING|LINK|ROD|STRUT|SHOCK|ABSORBER|WIPER|BULB|LAMP|LIGHT|MIRROR|HANDLE|LOCK|DOOR|GLASS|EXPANSION|COUPLING|ADAPTER|CONNECTOR|TERMINAL|SPACER|PLATE|HOLDER|BUSHING|KIT|FITTING|NIPPLE)\b/i;
+  const PACK_RX=/\b\d+(?:[.,]\d+)?\s?(ML|L|LT|LTR|LTRS|LITRE|LITER|KG|G|GM|GRAM)\b|\b\d+\/\d+(?:[.,]\d+)?\s?(ML|L|KG|G)\b|\bDRUM\b/i;
+  function productKind(desc, cat, sub){
+    const d=String(desc||'');
+    if(isStarterBattery(d)) return 'battery';
+    const d2=d.replace(/RADIATOR (COOLANT|ANTI ?FREEZE|CLEANER)|BEARING GREASE|ENGINE COOLANT/ig,'X');
+    if(d2!==d && !PART_RX.test(d2)) return 'fluid';
+    if(/CLEANER ASSY|CLEANER,? ?AIR|AIR CLEANER/i.test(d)) return '';
+    const part=PART_RX.test(d), pack=PACK_RX.test(d), prod=PROD_RX.test(d);
+    if(part && !pack) return '';
+    if(prod && (pack || !part)) return 'fluid';
+    if((cat==='Lubricants & Fluids' || sub==='engine oil' || sub==='ATF / transmission fluid' || sub==='grease') && !part) return 'fluid';
+    return '';
+  }
+  /* part type -> line diagram (cut from the app's own diagrams) */
+  const DIAG_BY_TYPE={"brake disc":"br-disc","brake pad":"br-pad","brake caliper":"br-caliper","brake hose / line":"br-hose","brake drum":"br-drum","brake shoe":"br-shoe",
+    "radiator":"cl-rad","radiator cap":"cl-cap","cooling fan":"cl-fan","hose":"cl-hose-u","thermostat":"cl-thermo","water pump":"cl-pump",
+    "flywheel":"ct-fly","clutch kit / disc":"ct-disc","clutch release bearing":"ct-rel",
+    "ignition coil":"ig-coil","spark plug":"ig-plug","glow plug":"ig-glow",
+    "oil filter (spin-on)":"sv-oil-f","oil filter (cartridge)":"sv-oil-f","air filter (panel)":"sv-air","cabin filter":"sv-cabin","fuel filter":"sv-fuel",
+    "bolt / nut / hardware":"fs-bolts","strut":"fs-strut-rh","shock absorber":"rs-shock-rh","coil spring":"fs-spring-rh",
+    "lower arm":"fs-lower-rh","upper arm":"rs-upper-rh","control arm":"fs-lower-rh",
+    "bushing":"fs-arm-bush","upper arm bush":"fs-arm-bush","lower arm bush":"fs-arm-bush","control arm bush":"fs-arm-bush",
+    "stabilizer / sway bar link":"fs-link-rh","tie rod":"fs-tierod-rh","wheel hub / bearing hub":"fs-hub-rh","wheel bearing":"fs-hub-rh"};
+  const DIAG_TITLE={"br-disc":"Brake disc","br-pad":"Brake pads","br-caliper":"Brake caliper","br-hose":"Brake hose","br-drum":"Brake drum","br-shoe":"Brake shoes","br-cyl":"Wheel cylinder",
+    "cl-rad":"Radiator","cl-cap":"Radiator cap","cl-fan":"Cooling fan","cl-hose-u":"Hose","cl-thermo":"Thermostat","cl-pump":"Water pump","cl-tank":"Expansion tank",
+    "ct-fly":"Flywheel","ct-disc":"Clutch disc","ct-cover":"Clutch cover","ct-rel":"Release bearing","ig-coil":"Ignition coil","ig-plug":"Spark plug","ig-glow":"Glow plug",
+    "sv-oil-f":"Oil filter","sv-air":"Air filter","sv-cabin":"Cabin filter","sv-fuel":"Fuel filter","fs-bolts":"Bolt / nut set","fs-strut-rh":"Strut","rs-shock-rh":"Shock absorber",
+    "fs-spring-rh":"Coil spring","fs-lower-rh":"Lower arm","rs-upper-rh":"Upper arm","fs-arm-bush":"Bush","fs-link-rh":"Stabilizer link","fs-tierod-rh":"Tie rod","fs-hub-rh":"Wheel hub / bearing","fs-mount-rh":"Strut mount","fs-stab":"Stabilizer bar"};
+  function diagFor(sub, desc){
+    const d=String(desc||'');
+    if(sub==='brake (other)' && /\bWHEEL CYL/i.test(d)) return 'br-cyl';
+    if(sub==='clutch (other)' && /\b(CLUTCH COVER|PRESSURE PLATE)\b/i.test(d)) return 'ct-cover';
+    if(sub==='strut' && /\bMOUNT/i.test(d)) return 'fs-mount-rh';
+    if(/\bEXPANSION TANK\b/i.test(d)) return 'cl-tank';
+    if(/\b(STRUT|SHOCK) MOUNT|\bMOUNTING KIT\b|\bSTRUT MOUNTING\b/i.test(d)) return 'fs-mount-rh';
+    if(/\bSTABILI[SZ]ER BAR\b|\bSWAY BAR\b/i.test(d) && !/\bLINK\b/i.test(d) && !/\bBUSH/i.test(d)) return 'fs-stab';
+    return DIAG_BY_TYPE[sub]||'';
+  }
+  function diagImg(id){ return {f:'images/part-diagrams/'+id+'.svg', k:'diagram', typ:DIAG_TITLE[id]||'', src:''}; }
+  function phFor(r){ return (r&&!r._prod)?[NODIAG,NODIAG_ALT]:[NOPH,NOPH_ALT]; }
+  function noPhotoImg(cls,w,h,r){ const p=phFor(r); return `<img class="${cls||'thumb'} no-photo" src="${p[0]}" alt="${p[1]}" title="${p[1]}"${w?` width="${w}" height="${h||w}"`:''} loading="lazy">`; }
+  window.efpNoPhotoImg=noPhotoImg;
+  window.efpPlaceholderFor=function(r){ return phFor(r); };
+  window.efpProductKind=function(desc,cat,sub){ return productKind(desc,cat,sub); };
   const SUB_RULES=[
     ["cabin filter", /\b(CABIN|POLLEN|HABITACLE|INTERIOR FILTER|FILTER,? *CABIN)\b/i],
     ["air filter (panel)", /\bAIR FILTER\b|\bAIR CLEANER ELEMENT\b|\bPANEL AIR\b/i],
@@ -112,11 +156,9 @@
     for(const [name,rx] of SUB_RULES){ if(rx.test(d)) return name; }
     return SUB_FALLBACK[cat||'']||'automotive spare part';
   }
-  const BATT_PHOTOS={
-    FIAMM:{f:'images/batteries/fiamm.webp',k:'brand',typ:'battery',src:'FIAMM Energy Technology (fiamm.com)',page:'https://www.fiamm.com/en/europe/mobility/products/product/titanium-pro/',credit:'Official FIAMM Titanium Pro pack shot'},
-    TUFLONG:{f:'images/batteries/tuflong.webp',k:'brand',typ:'battery',src:'Energywith (energy-with.com)',page:'https://www.energy-with.com/en/wp-content/uploads/2026/02/Global-catalog-GC_EN03_A4_lite.pdf',credit:'Official Energywith / Tuflong automotive catalogue, PREMIUM PLUS pack shot'},
-    CAMEL:{f:'images/batteries/camel.webp',k:'brand',typ:'battery',src:'Camel Group (camel-batteries.com)',page:'https://www.camel-batteries.com/photo/pd111879241-bci_12v_lead_acid_starter_battery_jis_suv_car_starter_battery.jpg',credit:'Official Camel Group starter-battery product photo'},
-    'BGP-BMW':{f:'images/batteries/bmw.webp',k:'brand',typ:'battery',src:'Baum BMW (baum-bmwshop24.de)',page:'https://www.baum-bmwshop24.de/p/bmw-original-bmw-agm-batterie-61217604808',credit:'Official BMW AGM battery photo from Baum BMW dealer shop'}
+  /* efp-v44: a battery photo is shown only where it is that exact product. */
+  const BATT_EXACT={
+    '61217604808-OE':{f:'images/batteries/bmw.webp',k:'photo',typ:'battery',src:'Baum BMW (baum-bmwshop24.de)',page:'https://www.baum-bmwshop24.de/p/bmw-original-bmw-agm-batterie-61217604808',credit:'Original BMW AGM battery 61217604808, BMW dealer shop photo'}
   };
   function isStarterBattery(desc){
     const d=String(desc||'');
@@ -126,19 +168,18 @@
     if(/\bTERMINAL\b/i.test(d) && !/\bSMALL TERMINAL\b/i.test(d)) return false;
     return true;
   }
-  function battBrandPhoto(brand, desc){
+  function battBrandPhoto(brand, desc, sku){
     if(!isStarterBattery(desc)) return null;
-    const key=String(brand||'').toUpperCase().trim();
-    return BATT_PHOTOS[key]||null;
+    return BATT_EXACT[sku]||null;
   }
-  function shippedImgs(sku, desc, cat, brand){
+  function shippedImgs(sku, desc, cat, brand, prod, sub){
+    if(prod===undefined){ const rr=(typeof bySku!=='undefined'&&bySku[sku])||null; prod=rr?rr._prod:productKind(desc,cat,subtypeOf(desc,cat)); sub=rr?rr._sub:subtypeOf(desc,cat); }
+    if(!prod){ const id=diagFor(sub||subtypeOf(desc,cat), desc); return id?[diagImg(id)]:[]; }
     const br=brand|| (typeof bySku!=='undefined' && bySku[sku] && bySku[sku]._brand) || '';
-    const batt=battBrandPhoto(br, desc);
+    if(IMGS[sku]&&IMGS[sku].length) return IMGS[sku].filter(im=>!/^approx/i.test(im.k||'')&&!/\/approx\//.test(im.f||''));
+    const batt=battBrandPhoto(br, desc, sku);
     if(batt) return [Object.assign({},batt)];
-    if(IMGS[sku]&&IMGS[sku].length) return IMGS[sku];
-    const t=subtypeOf(desc, cat);
-    const rec=APPROX[t];
-    return rec?[Object.assign({},rec,{typ:t,k:'approx'})]:[];
+    return [];
   }
   const PIN_H='efp-owner-hash', PIN_S='efp-owner-salt', PIN_OK='efp-owner-ok';
   const IDB_NAME='efp-owner-photos', IDB_STORE='photos';
@@ -196,13 +237,14 @@
   ROWS.forEach(r=>{
     r._price=PRICES[r._sku]||null;
     r._xrefs=XREFS[r._sku]||[];
-    r._imgs=shippedImgs(r._sku,r._desc,r._cat,r._brand);
     if(r._xrefs.length){
       r.u+=' '+r._xrefs.join(' ').toUpperCase();
       r.k+=' '+r._xrefs.map(N).join(' ');
     }
     const typ=subtypeOf(r._desc,r._cat);
     r._sub=typ;
+    r._prod=productKind(r._desc,r._cat,typ);
+    r._imgs=shippedImgs(r._sku,r._desc,r._cat,r._brand,r._prod,typ);
     const d=r._desc||'';
     let axle='';
     if(/\bFRONT\b|\bFRT\b/.test(d) || /\bFR\b/.test(d)) axle='front';
@@ -211,10 +253,6 @@
     if(typ==='upper arm'||typ==='upper arm bush'||typ==='upper arm ball joint') r._cat='Upper arm';
     else if(typ==='lower arm'||typ==='lower arm bush'||typ==='lower arm ball joint') r._cat='Lower arm';
     else if(typ==='control arm'||typ==='control arm bush'||typ==='control arm ball joint') r._cat='Control arm';
-    if(r._cat==='Upper arm'||r._cat==='Lower arm'||r._cat==='Control arm'){
-      /* refresh approx thumb now that the subtype is known */
-      if(!(IMGS[r._sku]&&IMGS[r._sku].length)) r._imgs=shippedImgs(r._sku,r._desc,r._cat,r._brand);
-    }
   });
   const bySku={};
   ROWS.forEach(r=>{ bySku[r._sku]=r; });
@@ -236,7 +274,9 @@
 .badge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;
   background:var(--cu);color:#fff;border-radius:6px;padding:1px 6px;margin-right:4px}
 .badge.own{background:#1a7f4e}
-.badge.approx{background:#8a6a00}
+.badge.approx{display:none}
+.no-photo{opacity:.9}
+.gallery .noph-fig img{max-width:180px;cursor:default}
 .gallery{display:flex;flex-direction:column;gap:12px;margin:8px 0}
 .gallery figure{margin:0;width:100%}
 .gallery img{display:block;width:auto;max-width:100%;height:auto;max-height:min(56vh,520px);margin:0 auto;object-fit:contain;object-position:center;padding:10px;box-sizing:border-box;border-radius:12px;border:1px solid var(--bd);cursor:zoom-in;background:#fff}
@@ -457,28 +497,26 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
   function kindLabel(im){
     if(im.own) return 'My photo';
     const k=(im.k||'photo').toLowerCase();
-    if(k==='diagram') return 'Diagram';
+    if(k==='diagram') return 'Line diagram'+(im.typ?' · '+im.typ:'');
     if(k==='image') return 'Image';
     if(k==='brand'||k==='brand photo'){
       return 'Brand photo'+(im.src?' · '+im.src:'');
     }
-    if(k==='approx'||k==='approximate'){
-      const t=im.typ||im.t||'part';
-      return 'Approximate – typical '+t;
-    }
+    if(k==='none') return NOPH_ALT;
     if(im.src) return 'Source: '+im.src;
     return 'Photo';
   }
   async function allImagesFor(sku){
-    const own=ownerOn?await listOwn(sku):await listOwn(sku).catch(()=>[]);
+    const rr=bySku[sku];
+    const own=(rr && !rr._prod)?[]:(ownerOn?await listOwn(sku):await listOwn(sku).catch(()=>[]));
     const shipped=(bySku[sku]&&bySku[sku]._imgs)||[];
     const out=[];
     (own||[]).forEach(o=>out.push({f:o.url, k:'photo', own:true, id:o.id}));
     shipped.forEach(s=>out.push(s));
     return out;
   }
-  function thumbHtml(imgs){
-    if(!imgs||!imgs.length) return '';
+  function thumbHtml(imgs, r){
+    if(!imgs||!imgs.length) return noPhotoImg('thumb',0,0,r);
     const first=imgs[0];
     const lab=kindLabel(first);
     return `<img class="thumb" src="${esc(shippedSrc(first))}" alt="${esc(lab)}" data-full="${esc(shippedSrc(first))}">`;
@@ -496,11 +534,11 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
       $('cnt').textContent=res.length.toLocaleString()+(imgHits?' closest':' matches');
     }
     const rows=slice.map((r,i)=>{
-      const score=imgHits && r._sim!=null? `<div class="xref">Similarity ${Math.round(r._sim*100)}%${r._simApprox?' · <span class="badge approx">Approximate – typical '+esc(r._simTyp||'part')+'</span>':''}</div>`:'';
+      const score=imgHits && r._sim!=null? `<div class="xref">Similarity ${Math.round(r._sim*100)}%${r._simApprox?' · looks like a '+esc(r._simTyp||'part'):''}</div>`:'';
       const imgs=r._dispImgs||r._imgs;
       const my=ownSkuSet.has(r._sku)?'<span class="badge own">My photo</span> ':'';
       return `<tr data-i="${i}">
-        <td><div class="td-item">${thumbHtml(imgs)}<div><b>${esc(r._sku)}</b> ${my}${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}${xrefHtml(r,false)}${score}</div></div></td>
+        <td><div class="td-item">${thumbHtml(imgs,r)}<div><b>${esc(r._sku)}</b> ${my}${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}${xrefHtml(r,false)}${score}</div></div></td>
         <td>${esc(r._desc)}</td>
         <td>${esc(r._brand)}</td>
         <td>${appText(r).map(x=>'<span class="tag">'+esc(x)+'</span>').join(' ')}</td>
@@ -520,15 +558,16 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     for(let i=0;i<slice.length;i++){
       const r=slice[i];
       /* efp-v43: only parts with one of my own photos need the (slower) own-photo lookup */
-      const imgs=ownSkuSet.has(r._sku)? await allImagesFor(r._sku) : ((bySku[r._sku]&&bySku[r._sku]._imgs)||[]);
+      const imgs=(r._prod && ownSkuSet.has(r._sku))? await allImagesFor(r._sku) : ((bySku[r._sku]&&bySku[r._sku]._imgs)||[]);
       r._dispImgs=imgs;
       const cell=$('tb').querySelector(`tr[data-i="${i}"] .td-item`);
       if(!cell||!imgs.length) continue;
       const th=cell.querySelector('.thumb');
+      if(th) th.classList.remove('no-photo');
       if(th){ th.src=imgs[0].f; th.dataset.full=imgs[0].f; th.alt=kindLabel(imgs[0]); }
       else{
         const wrap=cell;
-        wrap.insertAdjacentHTML('afterbegin', thumbHtml(imgs));
+        wrap.insertAdjacentHTML('afterbegin', thumbHtml(imgs,r));
       }
     }
   }
@@ -596,15 +635,15 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
 
   async function openDetails(r){
     const imgs=await allImagesFor(r._sku);
-    const gal=imgs.length? `<div class="k">Pictures</div><div class="gallery">${imgs.map(im=>`
+    const gal=imgs.length? `<div class="k">${r._prod?'Pictures':'Diagram'}</div><div class="gallery">${imgs.map(im=>`
       <figure>
         <img src="${esc(im.f)}" alt="${esc(kindLabel(im))}" data-full="${esc(im.f)}">
         <figcaption><span class="badge ${im.own?'own':''}">${esc(kindLabel(im))}</span> <span class="gal-hint" style="display:inline">Tap image for full screen</span>${im.own&&ownerOn?`<button type="button" class="del-own" data-del="${esc(im.id)}">Remove</button>`:''}</figcaption>
-      </figure>`).join('')}</div>`:`<div class="k">Pictures</div><p class="k" style="margin:4px 0 0">No picture on file for this part.</p>`;
+      </figure>`).join('')}</div>`:`<div class="k">Pictures</div><div class="gallery"><figure class="noph-fig">${noPhotoImg('noph-big',180,180,r)}<figcaption><span class="badge" style="background:#6b7280">${r._prod?'No exact photo yet':'No diagram yet'}</span></figcaption></figure></div>`;
     const add=ownerOn?`<div class="add-photo"><button type="button" id="take-photo-btn">Take photo</button><button type="button" class="ghost" id="gallery-photo-btn">Choose from gallery</button></div>`:'';
     $('det').innerHTML=`<button class="ghost" onclick="document.getElementById('det').classList.remove('open')" style="float:right">\u2715</button>
       <h2>${esc(r._sku)}</h2>
-      ${imgs.length?gal:''}
+      ${gal}
       <div class="cart-add-wrap">${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}</div>
       <div class="k">Description</div>${esc(r._desc)}
       <div class="k">Brand</div>${esc(r._brand)}
@@ -612,7 +651,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
       <div class="k">UoM</div>${esc(r._uom)||'\u2014'}
       ${efpDiagramLink(r)}
       <div class="k">Cross ref</div>${(r._xrefs&&r._xrefs.length)?r._xrefs.map(x=>`<button type="button" class="xchip" data-copy="${esc(x)}">${esc(x)}</button>`).join(' '):'\u2014'}
-      ${imgs.length?'':gal}${add}
+      ${add}
       <div class="k">Application (from description)</div>${appText(r).join('<br>')||'\u2014'}
       <div class="k">Year in description</div>${(r._years||[]).map(([a,b])=>yrLab(a,b)).join(', ')||'\u2014'}
       <div class="k">Engine in description</div>${r._eng.join(', ')||'\u2014'}
@@ -1369,8 +1408,8 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
       const kind=s=>{ const t=s||''; if(/^(upper arm|lower arm)$/.test(t)) return 0; if(/^control arm$/.test(t)) return 1; if(/ball joint/.test(t)) return 2; if(/bush/.test(t)) return 3; return 1; };
       const ak=kind(a._sub), bk=kind(b._sub);
       if(ak!==bk) return ak-bk;
-      const ae=(a._imgs&&a._imgs[0]&&a._imgs[0].k!=='approx')?0:1;
-      const be=(b._imgs&&b._imgs[0]&&b._imgs[0].k!=='approx')?0:1;
+      const ae=(a._imgs&&a._imgs.length)?0:1;
+      const be=(b._imgs&&b._imgs.length)?0:1;
       return ae-be;
     });
     return out;
@@ -1417,7 +1456,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
       <p class="home-lead">${veh?'Matching parts for the selected vehicle.':'Top parts in this group. Select a vehicle in VIN or variant search to narrow the list.'}</p>
       ${parts.length?parts.map(r=>{
         const im=(r._dispImgs||r._imgs||[])[0];
-        const img=im&&im.f?`<img src="${esc(im.f)}" alt="${esc(kindLabel(im))}">`:'';
+        const img=im&&im.f?`<img src="${esc(im.f)}" alt="${esc(kindLabel(im))}">`:noPhotoImg('diag-noph',0,0,r);
         return `<div class="diag-item" data-sku="${esc(r._sku)}">${img}<div><b>${esc(r._sku)}</b> · ${esc(r._brand)}<div>${esc(r._desc)}</div>${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}</div></div>`;
       }).join(''):'<p class="home-lead">No matching parts in the catalogue for this selection.</p>'}`;
     // highlight
@@ -1470,8 +1509,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
   ROWS.forEach(r=>{
     r._fuel=fuelOf(r._desc);
     r._vtags=varTagsOf(r._desc);
-    const shipped=IMGS[r._sku];
-    r._exact=!!(shipped && shipped.some(im=>{ const k=(im.k||'photo').toLowerCase(); return k!=='approx' && k!=='approximate'; }));
+    r._exact=!!(r._imgs && r._imgs.length);
   });
   function readAdv(){
     const num=id=>{ const el=$(id); if(!el||el.value==='') return ''; const n=+el.value; return isFinite(n)?n:''; };
@@ -1845,7 +1883,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
   }
   function oilThumb(r){
     const im=(r._imgs&&r._imgs[0]) || (typeof shippedImgs==='function' && shippedImgs(r._sku,r._desc,r._cat)||[])[0];
-    return im&&im.f ? im.f : 'images/approx/motor-oil-bottles-variousbrands-jpg.webp';
+    return im&&im.f ? im.f : phFor(r)[0];
   }
   function renderOilResults(){
     const body=$('oil-body'); if(!body) return;
@@ -2000,14 +2038,25 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
   }
   function aisinThumb(r){
     const im=(r._imgs&&r._imgs[0]);
-    return im&&im.f?im.f:'images/approx/auto-parts-jpg.webp';
+    return im&&im.f?im.f:phFor(r)[0];
   }
-  function aisinBadge(im){
-    if(!im) return '';
+  function aisinBadge(im, r){
+    if(!im) return '<span class="badge" style="background:#6b7280">'+phFor(r)[1]+'</span>';
     const k=(im.k||'').toLowerCase();
-    if(k==='approx'||k==='approximate') return `<span class="badge approx">Approximate – typical ${aisinEsc(im.typ||'part')}</span>`;
+    if(k==='diagram') return '<span class="badge" style="background:#374151">Line diagram</span>';
     if(im.src) return `<span class="badge">Source: ${aisinEsc(im.src)}</span>`;
     return '<span class="badge">Photo</span>';
+  }
+  /* efp-v44: spare-part categories show a line diagram; fluid categories keep the official product photo */
+  const AISIN_DIAG={"brake-discs":"br-disc","clutch-kit":"ct-disc","clutch-cover":"ct-cover","clutch-disc":"ct-disc","clutch-bearing":"ct-rel","flywheel-damper":"ct-fly",
+    "water-pump":"cl-pump","electric-water-pump":"cl-pump","inverter-water-pump":"cl-pump","brake-pads":"br-pad","brake-caliper":"br-caliper","brake-wheel-cylinder":"br-cyl",
+    "control-arm-bush":"fs-arm-bush","tie-rod-axle-joint":"fs-tierod-rh","tie-rod-end":"fs-tierod-rh","rod-assembly":"fs-tierod-rh","centre-rod-assembly":"fs-tierod-rh",
+    "track-control-arm":"fs-lower-rh","strut-stabilizer":"fs-link-rh","fan-blade":"cl-fan"};
+  const AISIN_FLUID=/brake-fluid|transmission-fluid|cvt-fluid|^coolant$/;
+  function aisinCatImg(c){
+    if(AISIN_FLUID.test(c.id||'')) return c.photo;
+    const id=AISIN_DIAG[c.id];
+    return id?'images/part-diagrams/'+id+'.svg':NODIAG;
   }
   function renderAisinGrid(){
     const grid=$('aisin-grid'), view=$('aisin-cat-view');
@@ -2019,7 +2068,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
       const n=ready?aisinMatches(c).length:null;
       const count=n==null?'':(n?`<span class="aisin-n">${n} in catalogue</span>`:`<span class="aisin-n ask">Ask us for this part</span>`);
       return `<button type="button" class="aisin-card" data-aisin="${aisinEsc(c.id)}">
-        <img src="${aisinEsc(c.photo)}" alt="" width="400" height="400" loading="lazy">
+        <img src="${aisinEsc(aisinCatImg(c))}" alt="" width="400" height="400" loading="lazy" style="object-fit:contain;background:#fff">
         <b>${aisinEsc(c.name)}</b>
         <span>${aisinEsc(c.desc)}</span>
         ${count}
@@ -2030,7 +2079,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
     if(tileImg){
       const cats=AISIN_CATS.categories||[];
       const pref=cats.find(c=>c.id==='clutch-kit')||cats.find(c=>c.id==='brake-pads')||cats[0];
-      if(pref&&pref.photo) tileImg.src=pref.photo;
+      if(pref) tileImg.src=aisinCatImg(pref);
     }
   }
   function openAisinCat(id){
@@ -2062,7 +2111,7 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
         <div><b>${aisinEsc(r._sku)}</b>
           <div class="oil-desc">${aisinEsc(r._desc)}</div>
           <div class="feat-brand">${aisinEsc(r._brand||'')}</div>
-          ${aisinBadge(im)}
+          ${aisinBadge(im,r)}
           ${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}
         </div></a>`;
     }).join('');

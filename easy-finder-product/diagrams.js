@@ -408,7 +408,7 @@ window.EFP_DIAGRAMS=[
   function kind(im){
     if(typeof window.efpKindLabel==='function') return window.efpKindLabel(im);
     if(typeof kindLabel==='function') return kindLabel(im);
-    return im&&im.k==='approx'?'Approximate':'';
+    return im&&im.k==='diagram'?'Line diagram':'';
   }
 
   window.efpRenderHot=function(d, hotId){
@@ -480,7 +480,7 @@ window.EFP_DIAGRAMS=[
     <p class="home-lead">${veh?'Matching catalogue parts for the selected vehicle.':'Top catalogue parts in this group. Select a vehicle in VIN or variant search to narrow the list.'}</p>
     ${parts.length?parts.map(r=>{
       const im=(r._dispImgs||r._imgs||[])[0];
-      const img=im&&im.f?`<img src="${esc(im.f)}" alt="${esc(kind(im))}">`:'';
+      const img=im&&im.f?`<img src="${esc(im.f)}" alt="${esc(kind(im))}" style="object-fit:contain;background:#fff">`:(typeof window.efpNoPhotoImg==='function'?window.efpNoPhotoImg('diag-noph',0,0,r):'');
       return `<div class="diag-item" data-sku="${esc(r._sku)}">${img}<div><b>${esc(r._sku)}</b> · ${esc(r._brand)}<div>${esc(r._desc)}</div>${typeof window.efpCartBtnHtml==='function'?window.efpCartBtnHtml(r._sku):''}</div></div>`;
     }).join(''):'<p class="home-lead">No matching parts in the catalogue for this selection.</p>'}`;
     pop.querySelector('.diag-x').onclick=()=>{ pop.hidden=true; clearHi(); };
