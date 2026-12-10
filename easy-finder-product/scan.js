@@ -55,14 +55,14 @@
     });
     return zxingP;
   }
-  window.efpPrepareScan=function(){ loadZXing().catch(function(){}); };
+  window.efpPrepareScan=function(){ loadZXing().catch(function(){}); if(window.efpPhotoPrewarm) try{ window.efpPhotoPrewarm(); }catch(e){} };
 
   function zxFormats(Z){
     var F=Z.BarcodeFormat;
     return [F.QR_CODE,F.CODE_128,F.CODE_39,F.CODE_93,F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.ITF,F.CODABAR,F.DATA_MATRIX,F.PDF_417,F.AZTEC].filter(Boolean);
   }
 
-  function decodeCanvasZXing(canvas, Z){
+  function decodeCanvasZXing(canvas, Z, deadline){
     var hints=new Map();
     hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, zxFormats(Z));
     hints.set(Z.DecodeHintType.TRY_HARDER, true);
@@ -75,6 +75,7 @@
     }
     var src=new Z.HTMLCanvasElementLuminanceSource(canvas);
     try{ return attempt(src); }catch(e){}
+    if(deadline && performance.now()>deadline) return null;
     try{ if(src.invert) return attempt(src.invert()); }catch(e){}
     return null;
   }
@@ -107,7 +108,8 @@
     return null;
   }
 
-  async function decodeSource(source){
+  async function decodeSource(source, budgetMs){
+    var t0=performance.now();
     var text=await decodeWithDetector(source);
     if(text) return text;
     var Z=await loadZXing();
@@ -124,8 +126,11 @@
       crop.getContext('2d').drawImage(c, -mx, -my);
       canvases.push(crop);
     }
+    // efp-v43: for a still photo, stop trying more crops once the time budget is used (slow phones only)
+    var deadline=budgetMs? t0+budgetMs : 0;
     for(var i=0;i<canvases.length;i++){
-      var t=decodeCanvasZXing(canvases[i], Z);
+      if(deadline && i>0 && performance.now()>deadline) break;
+      var t=decodeCanvasZXing(canvases[i], Z, deadline);
       if(t) return String(t);
     }
     return null;
@@ -141,7 +146,7 @@
         i.onerror=function(){ rej(new Error('The photo could not be opened.')); };
         i.src=url;
       });
-      return await decodeSource(img);
+      return await decodeSource(img, 2500);
     }finally{
       URL.revokeObjectURL(url);
     }
@@ -276,7 +281,7 @@
         if(vinLike){ applyResult(text, true); return; }
         stopCamera();
         if(window.efpCloseSheets) window.efpCloseSheets();
-        window.efpIdentifyPhoto(file, {barcode:text||null});
+        window.efpIdentifyPhoto(file, {barcode:text||null, barcodeTried:true});
         return;
       }
       if(text){ applyResult(text, true); return; }

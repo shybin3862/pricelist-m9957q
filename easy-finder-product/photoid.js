@@ -403,10 +403,16 @@
     }
     return c;
   }
-  async function runOcr(file, status){
+  /* efp-v43: true when OCR text has something that could be a part number (a 4+ character token with a digit) */
+  function plausibleText(t){
+    const toks=String(t||'').toUpperCase().match(/[A-Z0-9][A-Z0-9\-\/.]{3,}/g)||[];
+    return toks.some(x=>/\d/.test(x));
+  }
+  async function runOcr(file, status, hooks){
     const img=await fileToImage(file);
-    status('Loading text reader (first time only)…');
+    status('Loading text reader (first time only)\u2026');
     const w=await getOcr();
+    mark('ocr-ready');
     const passes=[
       {target:1600, mode:'gray', psm:'6'},
       {target:1600, mode:'plain', psm:'11'},
@@ -415,17 +421,26 @@
     const texts=[];
     for(let i=0;i<passes.length;i++){
       const p=passes[i];
-      status('Reading the label text… ('+(i+1)+'/'+passes.length+')');
+      status('Reading the label text\u2026 ('+(i+1)+'/'+passes.length+')');
       try{ await w.setParameters({ tessedit_pageseg_mode: p.psm }); }catch(e){}
       const c=prepCanvas(img, p.target, p.mode);
       const r=await w.recognize(c);
       const t=(r && r.data && r.data.text)||'';
       texts.push(t);
+      mark('ocr-pass'+(i+1));
       const groups=matchText(texts.join('\n'));
       if(groups.length && groups[0].score>=1) break;
+      // not an exact read: start the photo model beside the remaining OCR passes
+      if(i===0 && hooks && hooks.afterFirst) hooks.afterFirst();
+      // nothing that looks like a part number after the first pass: stop reading
+      if(i===0 && !groups.length && !plausibleText(t)){ mark('ocr-nothing'); break; }
     }
     return texts.join('\n');
   }
+
+  /* efp-v43: timing marks (window.__pidTimes) so speed can be measured on a real phone */
+  const PT=window.__pidTimes={};
+  function mark(n){ try{ PT[n]=Math.round(performance.now()); }catch(e){} }
 
   /* ---------- efp-v41: part-type visual guess (DINOv2-small, on-device, lazy) ----------
      Used only when no barcode / part number could be read. The photo is embedded at three
@@ -437,16 +452,55 @@
   const ORT_MODULE_URL='vendor/ort/ort.wasm.min.mjs';
   const ORT_WASM_DIR='vendor/ort/';
   let dinoOrt=null, dinoSess=null, dinoSessP=null, dinoRefs=null, dinoRefsP=null;
+  const DINO_MODEL_BYTES=15034473;
+  let dinoProgress=null;      // current download progress text, shown while a photo is waiting
+  let dinoProgressCb=null;
+  async function fetchModelBytes(url){
+    const r=await fetch(url);
+    if(!r.ok) throw new Error('model download failed');
+    if(!r.body || !r.body.getReader){ return new Uint8Array(await r.arrayBuffer()); }
+    const reader=r.body.getReader();
+    const chunks=[]; let got=0, lastPct=-1;
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done) break;
+      chunks.push(value); got+=value.length;
+      const pct=Math.min(99, Math.floor(got*100/DINO_MODEL_BYTES));
+      if(pct!==lastPct){
+        lastPct=pct;
+        dinoProgress='Downloading the photo model\u2026 '+pct+'%';
+        if(dinoProgressCb) try{ dinoProgressCb(dinoProgress); }catch(e){}
+      }
+    }
+    const out=new Uint8Array(got); let o=0;
+    for(const c of chunks){ out.set(c,o); o+=c.length; }
+    return out;
+  }
   async function loadDinoSession(status){
+    if(status){ dinoProgressCb=status; if(dinoProgress && !dinoSess) status(dinoProgress); }
     if(dinoSess) return dinoSess;
     if(dinoSessP) return dinoSessP;
     dinoSessP=(async()=>{
       if(status) status('Loading on-device image model\u2026');
-      const ort=await import(abs(ORT_MODULE_URL));
+      mark('model-start');
+      const [ort, bytes]=await Promise.all([ import(abs(ORT_MODULE_URL)), fetchModelBytes(abs(DINO_MODEL_URL)) ]);
+      mark('model-downloaded');
+      dinoProgress='Preparing the photo model\u2026';
+      if(dinoProgressCb) try{ dinoProgressCb(dinoProgress); }catch(e){}
       ort.env.wasm.wasmPaths=abs(ORT_WASM_DIR);
       ort.env.wasm.numThreads=1;
       dinoOrt=ort;
-      dinoSess=await ort.InferenceSession.create(abs(DINO_MODEL_URL), {executionProviders:['wasm']});
+      // run the model in a background worker so the page stays responsive and OCR can run beside it
+      try{
+        ort.env.wasm.proxy=true;
+        dinoSess=await ort.InferenceSession.create(bytes, {executionProviders:['wasm']});
+      }catch(e){
+        console.warn('photo model worker unavailable, using main thread', e);
+        ort.env.wasm.proxy=false;
+        dinoSess=await ort.InferenceSession.create(bytes, {executionProviders:['wasm']});
+      }
+      mark('model-ready');
+      dinoProgress=null;
       return dinoSess;
     })();
     try{ return await dinoSessP; }catch(e){ dinoSessP=null; throw e; }
@@ -510,28 +564,35 @@
     for(let i=0;i<dim;i++) v[i]/=n;
     return v;
   }
-  async function visualTypeGuess(file, status){
+  async function visualTypeGuess(file, status, ctl){
     await loadDinoSession(status);
     const refs=await loadDinoRefs();
+    if(ctl && ctl.cancel) return null;
     if(status) status('Comparing the photo with catalogue pictures\u2026');
+    mark('visual-start');
     const img=await createImageBitmap(file);
     const views=dinoViews(img);
     const typeSum=new Map();
     const refSum=new Float32Array(refs.n);
+    let used=0, types=[], gap=1;
     for(const v of views){
+      if(ctl && ctl.cancel) return null;
       const q=await dinoEmbedCanvas(dinoViewCanvas(img, v));
+      used++;
       const best=new Map();
       for(let i=0;i<refs.n;i++){
         let s=0; const off=i*refs.dim;
         for(let d=0;d<refs.dim;d++) s+=q[d]*refs.vecs[off+d];
-        refSum[i]+=s/views.length;
+        refSum[i]+=s;
         const t=refs.items[i].t||'other';
         if(!best.has(t) || s>best.get(t)) best.set(t, s);
       }
-      best.forEach((s,t)=>typeSum.set(t,(typeSum.get(t)||0)+s/views.length));
+      best.forEach((s,t)=>typeSum.set(t,(typeSum.get(t)||0)+s));
+      types=[...typeSum.entries()].map(([type,score])=>({type,score:score/used})).sort((a,b)=>b.score-a.score);
+      gap=types.length>1?types[0].score-types[1].score:1;
     }
-    const types=[...typeSum.entries()].map(([type,score])=>({type,score})).sort((a,b)=>b.score-a.score);
-    const gap=types.length>1?types[0].score-types[1].score:1;
+    for(let i=0;i<refs.n;i++) refSum[i]/=used;
+    mark('visual-done');
     // reference images ranked within each type
     const refsByType=new Map();
     for(let i=0;i<refs.n;i++){
@@ -542,8 +603,9 @@
     }
     refsByType.forEach(list=>list.sort((a,b)=>b.score-a.score));
     const confident=gap>=0.045 && types[0].score>=0.42;
-    return {types, gap, confident, refsByType};
+    return {types, gap, confident, refsByType, views:used};
   }
+  /* v43: all 3 views are always used so the ranking inside a type is identical to v42 */
   /* catalogue parts belonging to a part type: parts whose typical-part image is that type,
      plus parts with their own photo whose description says that type */
   let typeSkus=null;
@@ -866,15 +928,24 @@
     }
     setBody(html + photoHtml(meta));
   }
-  async function renderSimilar(file, meta){
+  async function renderSimilar(file, meta, vis, statusFn){
     openPage();
-    const status=t=>setBody(`${statusHtml(t)}${photoHtml(meta)}`);
+    const status=statusFn||(t=>setBody(`${statusHtml(t)}${photoHtml(meta)}`));
     status('Looking at the photo\u2026');
     try{
-      const g=await visualTypeGuess(file, status);
+      let g;
+      if(vis){
+        const r=await vis.p;
+        if(r.err) throw r.err;
+        g=r.g;
+        if(!g) throw new Error('visual check was cancelled');
+      }else{
+        g=await visualTypeGuess(file, status);
+      }
       window.__pidLastVisual=g;
       meta.method='guess';
       await renderTypeGuess(file, meta, g);
+      mark('rendered');
       return;
     }catch(err){
       console.warn('visual type guess', err);
@@ -909,22 +980,44 @@
     return null;
   }
   let runId=0;
+  /* efp-v43: start loading the heavy parts (text reader first, then the photo model) before they are needed.
+     Called when the scan sheet opens, when a photo arrives, and quietly after the app has loaded. */
+  let prewarmP=null;
+  function prewarm(){
+    if(prewarmP) return prewarmP;
+    prewarmP=(async()=>{
+      mark('prewarm');
+      ensureIndex().then(()=>loadTypeSkus()).catch(()=>{});
+      loadDinoRefs().catch(()=>{});
+      try{ await getOcr(); }catch(e){}
+      try{ await loadDinoSession(); }catch(e){}
+    })().catch(()=>{});
+    return prewarmP;
+  }
+  window.efpPhotoPrewarm=prewarm;
   async function identifyPhoto(file, opts){
     opts=opts||{};
     if(!file) return;
     const my=++runId;
     historyState=[];
+    mark('photo-start');
     openPage();
     let photoUrl='';
     try{ photoUrl=URL.createObjectURL(file); }catch(e){}
     const meta={photoUrl};
-    const status=t=>{ if(my===runId) setBody(`${statusHtml(t)}${photoHtml(meta)}`); };
-    status('Checking for a barcode\u2026');
+    // one status line; the text reader and the photo model can report at the same time
+    const msgs={};
+    const show=()=>{ const t=msgs.ocr||msgs.model||msgs.base; if(t && my===runId) setBody(`${statusHtml(t)}${photoHtml(meta)}`); };
+    const say=(k,t)=>{ msgs[k]=t; show(); };
+    const status=t=>say('base',t);
+    status(opts.barcodeTried?'Reading the photo\u2026':'Checking for a barcode\u2026');
+    prewarm();
     await ensureIndex();
     if(my!==runId) return;
-    // 1. barcode
+    // 1. barcode (the scan sheet has usually tried already)
     let code=opts.barcode||null;
-    if(!code) code=await decodeBarcode(file);
+    if(!code && !opts.barcodeTried) code=await decodeBarcode(file);
+    mark('barcode-done');
     if(my!==runId) return;
     if(code){
       const compact=String(code).replace(/\s+/g,'');
@@ -934,16 +1027,26 @@
         return {vin:compact};
       }
       const m=matchCode(code);
-      if(m){ meta.method='barcode'; renderResult(m.res, meta); return {method:'barcode', key:m.key}; }
+      if(m){ meta.method='barcode'; renderResult(m.res, meta); mark('rendered'); return {method:'barcode', key:m.key}; }
     }
-    // 2. OCR
+    // 2. OCR. If nothing readable shows up in the first pass, the photo model starts at once,
+    //    and it runs beside any further OCR passes.
+    let vis=null;
+    const startVis=()=>{
+      if(vis) return vis;
+      const ctl={cancel:false};
+      vis={ctl, p:visualTypeGuess(file, t=>say('model',t), ctl).then(g=>({g}),err=>({err}))};
+      return vis;
+    };
     let text='';
     try{
-      text=await runOcr(file, status);
+      text=await runOcr(file, t=>say('ocr',t), {afterFirst:startVis});
     }catch(err){
       console.warn('OCR', err);
     }
-    if(my!==runId) return;
+    msgs.ocr=null;
+    mark('ocr-done');
+    if(my!==runId){ if(vis) vis.ctl.cancel=true; return; }
     const groups=text?matchText(text):[];
     if(code){
       // barcode read but not a known number: try matching the barcode text fuzzily
@@ -953,19 +1056,22 @@
     }
     window.__pidLastOcr=text;
     if(groups.length){
+      if(vis) vis.ctl.cancel=true;
       const best=groups[0], second=groups[1];
       const confident=best.score>=0.9 && (!second || second.score<best.score);
       if(confident){
         meta.method=code && best.keys.some(k=>norm(code)===k.gram)?'barcode':'ocr';
-        renderResult(best.res, meta); return {method:meta.method, key:best.keys[0].k, score:best.score, groups:groups.length};
+        renderResult(best.res, meta); mark('rendered'); return {method:meta.method, key:best.keys[0].k, score:best.score, groups:groups.length};
       }
       meta.method='ocr';
-      renderCandidates(groups, meta);
+      renderCandidates(groups, meta); mark('rendered');
       return {method:'candidates', score:best.score, groups:groups.length};
     }
-    // 3. similar looking fallback
+    // 3. visual part-type guess (already running if the first OCR pass found nothing)
     meta.method='similar';
-    await renderSimilar(file, meta);
+    msgs.base='Looking at the photo\u2026';
+    startVis();
+    await renderSimilar(file, meta, vis, t=>{ msgs.base=t; show(); });
     return {method:'similar'};
   }
   window.efpIdentifyPhoto=identifyPhoto;
@@ -1042,4 +1148,15 @@
     document.head.appendChild(s);
   }
   injectCss();
+  /* efp-v43: quiet background preload once the catalogue is ready (skipped on Data Saver / mobile data / slow links) */
+  function idlePrewarm(){
+    try{
+      const c=navigator.connection;
+      if(c && (c.saveData || c.type==='cellular' || /^(slow-2g|2g|3g)$/.test(c.effectiveType||''))) return;
+    }catch(e){}
+    const go=()=>setTimeout(()=>{ if(document.visibilityState!=='hidden') prewarm(); else document.addEventListener('visibilitychange',()=>prewarm(),{once:true}); }, 2500);
+    if(window.requestIdleCallback) requestIdleCallback(go,{timeout:6000}); else go();
+  }
+  if(window.RAW&&RAW.rows&&RAW.rows.length) idlePrewarm();
+  else document.addEventListener('efp-data-ready', idlePrewarm, {once:true});
 })();

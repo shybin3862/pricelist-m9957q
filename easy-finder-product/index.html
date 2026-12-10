@@ -1418,21 +1418,32 @@ var STEP=80;
 function showBrand(b){if(!b)return '';if(/^new\\s*east$/i.test(b)||String(b).toUpperCase()==='NEWEAST')return '\u2014';return b;}
 const N=s=>String(s).toUpperCase().replace(/[-\s.\/]/g,'');
 
-function matchQ(r,qraw){
-  const q=qraw.trim(); if(!q) return true;
+/* efp-v43: the query is parsed once per search instead of once per catalogue row (same matching rules) */
+let _mqKey=null,_mqFn=null;
+function compileQ(qraw){
+  const q=qraw.trim(); if(!q) return ()=>true;
   const U=q.toUpperCase();
   const nq=N(U);
   const toks=U.split(/\s+/).filter(Boolean);
-  const terms=(toks.filter(t=>t.length>1).length?toks.filter(t=>t.length>1):toks);
-  if(!terms.every(t=>r.u.includes(t)||r.k.includes(N(t)))) return false;
+  const terms=(toks.filter(t=>t.length>1).length?toks.filter(t=>t.length>1):toks).map(t=>[t,N(t)]);
   const partish=/[0-9]/.test(U) && /[A-Z0-9][\-\/ ][A-Z0-9]/.test(U);
-  if(!partish) return true;
-  const flex=U.replace(/[\-\s.\/]+/g,'[\\-\\s.\\/]*');
-  const bounded=new RegExp('(^|[^A-Z0-9])'+flex+'([^A-Z0-9]|$)');
-  if(bounded.test(r.u)) return true;
-  if(N(r._sku)===nq) return true;
-  if(nq.length>=6 && r.k.includes(nq)) return true;
-  return false;
+  let bounded=null;
+  if(partish){
+    const flex=U.replace(/[\-\s.\/]+/g,'[\\-\\s.\\/]*');
+    bounded=new RegExp('(^|[^A-Z0-9])'+flex+'([^A-Z0-9]|$)');
+  }
+  return r=>{
+    for(let i=0;i<terms.length;i++){ if(!(r.u.includes(terms[i][0])||r.k.includes(terms[i][1]))) return false; }
+    if(!partish) return true;
+    if(bounded.test(r.u)) return true;
+    if(N(r._sku)===nq) return true;
+    if(nq.length>=6 && r.k.includes(nq)) return true;
+    return false;
+  };
+}
+function matchQ(r,qraw){
+  if(qraw!==_mqKey){ _mqKey=qraw; _mqFn=compileQ(qraw); }
+  return _mqFn(r);
 }
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1569,7 +1580,7 @@ function draw(){
 $('mlist').onclick=e=>{const d=e.target.closest('.v'); if(!d)return; make=d.dataset.m||''; model=null; cat=''; year=''; eng=''; mlist(); vlist(); run();};
 $('vlist').onclick=e=>{const d=e.target.closest('.v'); if(!d)return; const v=d.dataset.v; model=(v==='*'||v==null)?null:(v==='__NONE__'?'':v); cat=''; year=''; eng=''; vlist(); run();};
 $('ms').oninput=mlist; $('vs').oninput=vlist;
-$('q').oninput=()=>{clearTimeout(window._aft); window._aft=setTimeout(()=>{cat='';run();},120);};
+$('q').oninput=()=>{clearTimeout(window._aft); window._aft=setTimeout(()=>{cat='';run();},80);};
 $('year').onchange=()=>{year=$('year').value; cat=''; run();};
 $('eng').onchange=()=>{eng=$('eng').value; cat=''; run();};
 $('chips').onclick=e=>{const c=e.target.closest('.chip'); if(!c)return; cat=c.dataset.c||''; shown=STEP; run();};
@@ -1776,7 +1787,7 @@ function applyTheme(dark, persist){
         clearTimeout(t);
         var v=dock.value.trim();
         if(!v){ return; }
-        t=setTimeout(function(){ runDockQuery(dock.value, v.length>=2); }, 320);
+        t=setTimeout(function(){ runDockQuery(dock.value, v.length>=2); }, 150);
       });
       dock.addEventListener('keydown',function(e){
         if(e.key==='Enter'){ e.preventDefault(); clearTimeout(t); runDockQuery(dock.value, true); }

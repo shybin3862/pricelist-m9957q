@@ -519,7 +519,8 @@ imgq-note, .imgq-note{font-size:13px;color:var(--cu);font-weight:700;margin:0 0 
   async function fillListThumbs(slice){
     for(let i=0;i<slice.length;i++){
       const r=slice[i];
-      const imgs=await allImagesFor(r._sku);
+      /* efp-v43: only parts with one of my own photos need the (slower) own-photo lookup */
+      const imgs=ownSkuSet.has(r._sku)? await allImagesFor(r._sku) : ((bySku[r._sku]&&bySku[r._sku]._imgs)||[]);
       r._dispImgs=imgs;
       const cell=$('tb').querySelector(`tr[data-i="${i}"] .td-item`);
       if(!cell||!imgs.length) continue;
